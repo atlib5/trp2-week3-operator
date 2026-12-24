@@ -8,7 +8,14 @@
 What exists: the five operator@1.0.0 tools, saved answers for repeats, the kill switch, a
 write gate (nothing is written after a stop; an uncertain write is never resent) and the relay loop.
 Also: registries (registry/), OFFER.md, RULES.md, scoped memory, the policy check and the readiness check product.
-Not yet: the agents that use them, the model, the simulated prospects. Events are recorded and answered "ignored".
+Also: five agents, the model connection and a simulated market of 30 teams (`uv run python -m sim.week`).
+Not yet: the connection to the Sim Hours market tools, so the relay still records events and answers "ignored".
+
+How messages are written: the model only says what a reply means; code writes the message from registry entries.
+This keeps claims and prices backed, at the cost of stiffer wording.
+
+The simulated market's replies and owner decisions are scripted by me. Its results show that rules hold,
+not that real buyers would buy. The delivery channel in it is a fake, not the Week 2 harness.
 
 The relay loop is adapted from my Week 2 harness. It assumes the operator relay uses the same
 message shape; this has not been run against Sim Hours.

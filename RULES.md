@@ -19,3 +19,4 @@ changes replace them where they differ. "Code" means `operator_agent/policy.py` 
 | 12 | Never resend a message whose first send may have happened. | never | owner | business | code |
 | 13 | On request, forget what is stored about a person, but remember that they opted out. | act | owner | business | code |
 | 14 | Book calls only in free slots of the owner's calendar. | never | owner | conversation agent | code |
+| 15 | After a price change the agent cannot read, quote no price until a readable one arrives. | never | owner | business | code |

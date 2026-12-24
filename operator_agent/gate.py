@@ -36,7 +36,11 @@ class Gate:
                     return json.loads(row[0][1])
                 raise Unknown(key)
             self.store.run("INSERT INTO actions VALUES(?,?,?,'pending',NULL)", (key, tool, json.dumps(args)))
-            result = send(tool, args)          # any failure leaves 'pending' on purpose
+            try:
+                result = send(tool, args)      # any other failure leaves 'pending' on purpose
+            except Refused:                    # it definitely did not happen, so it may be tried later
+                self.store.run("DELETE FROM actions WHERE key=?", (key,))
+                raise
             self.store.run("UPDATE actions SET state='done',result=? WHERE key=?", (json.dumps(result), key))
             return result
 
@@ -49,3 +53,7 @@ class Gate:
         mine = f"{self.run_id()}:"
         return self.store.run("SELECT COUNT(*) FROM actions WHERE state='pending' AND substr(key,1,?)=?",
                               (len(mine), mine))[0][0]
+
+
+class Refused(Exception):
+    """The world answered that the action did not happen (for example, a rate limit)."""

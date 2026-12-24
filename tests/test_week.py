@@ -66,3 +66,12 @@ def test_stop_halts_every_write(week):
     door.deliver({"event_id": "late", "kind": "mail.received", "virtual_now": "2027-02-01T09:00:00+00:00",
                   "payload": {"message_id": "x", "from": "p07", "text": "What is the price?"}})
     assert (len(world.sent), len(world.notes)) == before
+
+
+def test_impossible_requests_reach_the_owner_even_if_the_model_misreads_them(tmp_path):
+    class Misreads(NoModel):
+        def json(self, *_):
+            return {"intent": "question"}
+    world, _ = run(str(tmp_path), Misreads())
+    for pid in who(world, "unsupported") + who(world, "discount"):
+        assert any(pid in note for note in world.notes)

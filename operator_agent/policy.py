@@ -29,6 +29,8 @@ def decide(action: dict, registry: dict, memory) -> tuple[str, list[int]]:
     listed = {float(p["amount"]) for prod in registry["products"].values() for p in prod["prices"]}
     if any(float((a or b).replace(",", "")) not in listed for a, b in MONEY.findall(text)):
         never.append(4)
+    if MONEY.search(text) and memory.get("business", "prices", "unverified"):
+        never.append(15)
     claims = {c["id"] for prod in registry["products"].values() if prod["status"] == "live" for c in prod["claims"]}
     if set(action.get("claim_ids", [])) - claims:
         never.append(8)

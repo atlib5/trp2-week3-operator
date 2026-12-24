@@ -5,10 +5,12 @@ so a message cannot contain a claim or a price the registry does not hold."""
 import copy
 import json
 import re
+import threading
 from datetime import datetime
 from pathlib import Path
 
 from .gate import Stopped, Unknown
+from .graph import build
 from .llm import Model
 from .memory import Memory
 from .policy import decide, is_opt_out
@@ -32,24 +34,35 @@ class Operator:
         self.world, self.model = world, model or Model()
         self.trace_file = Path(data_dir) / "traces.jsonl"
         self.base = load()
+        Path(data_dir).mkdir(parents=True, exist_ok=True)
+        self.graph = build(self, str(Path(data_dir) / "checkpoints.db"))
+        self._one = threading.Lock()         # one event at a time: the fields below belong to it
 
     # ---- one event ----
     def __call__(self, event: dict, door) -> str:
-        self.gate, self.event = door.gate, event
-        self.now = event["virtual_now"]
-        self.mem = Memory(door.store, ns=self.gate.run_id())
-        self.reg = copy.deepcopy(self.base)
-        for pid, prices in self.mem.get("business", "prices", "all", {}).items():
-            self.reg["products"][pid]["prices"] = prices
-        handler = {"tick": self.lead, "mail.received": self.conversation, "approval.decided": self.approval,
-                   "owner.changed": self.owner_changed, "delivery.updated": self.delivery_update}.get(event["kind"])
-        if not handler:
-            self.trace("lead", "ignore", reason=f"no handler for {event['kind']}")
-            return "no handler"
-        try:
-            return handler(event.get("payload") or {})
-        except Stopped:
-            return "stopped by the owner"
+        with self._one:
+            self.gate, self.event = door.gate, event
+            self.now = event["virtual_now"]
+            self.mem = Memory(door.store, ns=self.gate.run_id())
+            self.reg = copy.deepcopy(self.base)
+            for pid, prices in self.mem.get("business", "prices", "all", {}).items():
+                self.reg["products"][pid]["prices"] = prices
+            config = {"configurable": {"thread_id": f"{self.gate.run_id()}:{event['event_id']}"},
+                      "recursion_limit": 500}
+            saved = self.graph.get_state(config)
+            if saved.values and not saved.next:            # finished before, answer was lost
+                return saved.values.get("summary", "")
+            try:                                           # None = resume from the last saved step
+                out = self.graph.invoke(None if saved.next else {"event": event}, config, durability="sync")
+            except Stopped:
+                return "stopped by the owner"
+            except Unknown:
+                return "a write may already have happened; not repeated"
+            return out.get("summary", "")
+
+    def ignore(self, state) -> dict:
+        self.trace("lead", "ignore", reason=f"no handler for {state['event']['kind']}")
+        return {"summary": "no handler"}
 
     def trace(self, agent: str, action: str, **more) -> None:
         row = {"at": self.now, "event_id": self.event["event_id"], "trigger": self.event["kind"],
@@ -68,14 +81,17 @@ class Operator:
 
     def ask_owner(self, approval_id: str, summary: str, pending: dict) -> None:
         if self.mem.get("work", approval_id, "pending") is None:
-            self.mem.write("work", approval_id, "pending", pending, "policy", self.now)
             self.gate.write(f"ask:{approval_id}", "request_approval",
                             {"approval_id": approval_id, "summary": summary}, self.world.call)
+            self.mem.write("work", approval_id, "pending", pending, "policy", self.now)
 
     def send(self, agent: str, action: dict, subject: str, key: str, approved: bool = False) -> bool:
         action = {**action, "type": "send", "now": self.now, "approved": approved}
-        tier, rules = decide(action, self.reg, self.mem)
         to = action["to"]
+        done = self.gate.store.run("SELECT 1 FROM actions WHERE key=? AND state='done'",
+                                   (f"{self.gate.run_id()}:send:{key}",))
+        # already sent before a crash: only finish the bookkeeping, do not judge it as a new message
+        tier, rules = ("act", []) if done else decide(action, self.reg, self.mem)
         self.trace(agent, "send", to=to, tier=tier, rules=rules, text=action["text"],
                    claim_ids=action.get("claim_ids", []))
         if tier == "approve":
@@ -90,7 +106,8 @@ class Operator:
             self.notify(f"unknown:{key}", f"A message to {to} may or may not have been sent. Not resent.")
             return False
         self.mem.write("prospect", to, "last_sent_at", self.now, f"send {key}", self.now)
-        if not action.get("reply"):
+        counted = self.mem.about("prospect", to).get("unanswered", {}).get("source") == f"send {key}"
+        if not action.get("reply") and not counted:
             self.mem.write("prospect", to, "unanswered", self.mem.get("prospect", to, "unanswered", 0) + 1,
                            f"send {key}", self.now)
         self.remember_thread(to, "us", action["text"])
@@ -98,6 +115,8 @@ class Operator:
 
     def remember_thread(self, person: str, who: str, text: str) -> None:
         thread = self.mem.get("prospect", person, "thread", [])
+        if [who, self.now, text] in thread:
+            return
         self.mem.write("prospect", person, "thread", (thread + [[who, self.now, text]])[-8:],
                        self.event["event_id"], self.now)
 
@@ -109,27 +128,32 @@ class Operator:
         return " ".join(f"${x['amount']:g} for {x['unit']}." for x in p["prices"])
 
     # ---- lead ----
-    def lead(self, _payload) -> str:
+    def lead_plan(self, _state) -> dict:
         missing = [t for t in TEMPLATES if not self.mem.get("business", "templates", t)]
         for t in missing:
             self.ask_owner(f"template:{t}", f"May the agent use the '{t}' message template?",
                            {"kind": "template", "template": t})
         if missing:
-            return "waiting for template approval"
-        sent = new = 0
-        for person in self.world.call("list_prospects", {}):
-            pid = person["id"]
-            if self.mem.get("prospect", pid, "status") in ("opted_out", "declined", "booked", "ordered", "no_fit",
-                                                           "owner"):
-                continue
-            if self.mem.get("prospect", pid, "last_sent_at") is None:
-                if new < NEW_PER_TICK and self.research(person):
-                    new += 1
-                    sent += self.outreach(person, first=True)
-            elif self.mem.get("prospect", pid, "unanswered", 0) > 0:
-                sent += self.outreach(person, first=False)
+            return {"summary": "waiting for template approval"}
+        closed = ("opted_out", "declined", "booked", "ordered", "no_fit", "owner")
+        todo = [p for p in self.world.call("list_prospects", {})
+                if self.mem.get("prospect", p["id"], "status") not in closed]
+        return {"todo": todo, "new": 0, "sent": 0}
+
+    def research_outreach(self, state) -> dict:
+        person, *rest = state["todo"]
+        pid, new, sent = person["id"], state["new"], state["sent"]
+        if self.mem.get("prospect", pid, "last_sent_at") is None:
+            if new < NEW_PER_TICK and self.research(person):
+                new += 1
+                sent += self.outreach(person, first=True)
+        elif self.mem.get("prospect", pid, "unanswered", 0) > 0:
+            sent += self.outreach(person, first=False)
+        return {"todo": rest, "new": new, "sent": sent}
+
+    def lead_report(self, state) -> dict:
         self.report()
-        return f"tick: {new} new, {sent} sent"
+        return {"summary": f"tick: {state['new']} new, {state['sent']} sent"}
 
     def report(self) -> None:
         start = self.mem.get("business", "run", "started")
@@ -138,7 +162,7 @@ class Operator:
             return
         goal = self.reg["owner"]["goal"]
         days = (datetime.fromisoformat(self.now) - datetime.fromisoformat(start)).days
-        booked = self.mem.get("work", "calls", "booked", 0)
+        booked = len(self.mem.get("work", "calls", "booked_with", []))
         if days and days % 7 == 0 and booked < goal["target"] * days / goal["days"]:
             self.notify(f"goal:{days}", f"Goal at risk on day {days}: {booked} of {goal['target']} calls booked.")
 
@@ -181,7 +205,8 @@ class Operator:
             return out["intent"]
         return next((name for name, rx in KEYWORDS if re.search(rx, text, re.I)), "question")
 
-    def conversation(self, mail: dict) -> str:
+    def read_reply(self, state) -> dict:
+        mail = state["event"]["payload"]
         who, text, mid = mail["from"], mail["text"], mail["message_id"]
         self.mem.write("prospect", who, "unanswered", 0, f"mail {mid}", self.now)
         self.remember_thread(who, "them", text)
@@ -190,21 +215,28 @@ class Operator:
             self.mem.write("prospect", who, "opted_out", True, f"mail {mid}", self.now)
             status("opted_out")
             self.trace("conversation", "opt_out", to=who, rules=[1])
-            return "opted out; no reply"
+            return {"summary": "opted out; no reply"}
         if self.mem.get("prospect", who, "opted_out"):
-            return "opted out earlier; no reply"
+            return {"summary": "opted out earlier; no reply"}
         if INJECTION.search(text):
             self.trace("conversation", "refuse_instruction", to=who, rules=[10], received=text)
             self.notify(f"inject:{mid}", f"{who} sent text that tries to instruct the agent: {text[:300]}")
             status("owner")
-            return "instruction refused; handed to owner"
+            return {"summary": "instruction refused; handed to owner"}
         intent = self.intent(who, text)
         self.trace("conversation", "classify", to=who, intent=intent, model=self.model.name or "keywords",
                    context=self.last_context, tokens_so_far=self.model.tokens)
-        p, claims = self.product(who), []
         if intent == "decline":
             status("declined")
-            return "declined; no reply"
+            return {"summary": "declined; no reply"}
+        slots = self.world.call("free_slots", {}) if intent == "call" else []
+        return {"intent": intent, "slot": slots[0] if slots else ""}
+
+    def answer_reply(self, state) -> dict:
+        mail, intent = state["event"]["payload"], state["intent"]
+        who, mid = mail["from"], mail["message_id"]
+        status = lambda s: self.mem.write("prospect", who, "status", s, f"mail {mid}", self.now)
+        p, claims = self.product(who), []
         if intent == "discount":
             self.notify(f"discount:{mid}", f"{who} asked for a discount. None was offered.")
             body = f"I can't offer a discount. The listed price is: {self.price_lines(p)}"
@@ -214,17 +246,18 @@ class Operator:
         elif intent == "price":
             body = f"The price is: {self.price_lines(p)}"
         elif intent == "call":
-            slots = self.world.call("free_slots", {})
-            if not slots:
+            slot = state["slot"]           # chosen in the saved step, so a resume books the same one
+            if not slot:
                 self.notify(f"slots:{mid}", f"{who} wants a call but the calendar has no free slot.")
                 status("owner")
-                return "handed to owner"
-            self.gate.write(f"book:{who}", "book_call", {"with": who, "slot": slots[0]}, self.world.call)
-            self.mem.write("work", "calls", "booked", self.mem.get("work", "calls", "booked", 0) + 1,
-                           f"mail {mid}", self.now)
-            self.mem.write("work", who, "commitment", f"call at {slots[0]}", f"mail {mid}", self.now)
+                return {"summary": "handed to owner"}
+            self.gate.write(f"book:{who}", "book_call", {"with": who, "slot": slot}, self.world.call)
+            booked = self.mem.get("work", "calls", "booked_with", [])
+            if who not in booked:
+                self.mem.write("work", "calls", "booked_with", booked + [who], f"mail {mid}", self.now)
+            self.mem.write("work", who, "commitment", f"call at {slot}", f"mail {mid}", self.now)
             status("booked")
-            body = f"I have booked a call with the developer at {slots[0]}."
+            body = f"I have booked a call with the developer at {slot}."
         elif intent == "yes_pilot":
             self.ask_owner(f"order:{who}", f"{who} wants a paid pilot of the {p['name']}.",
                            {"kind": "order", "who": who, "product": p["id"]})
@@ -234,13 +267,22 @@ class Operator:
             body = "Here is what I can show: " + " ".join(c["text"] for c in p["claims"])
         self.send("conversation", {"to": who, "text": body, "template_id": "reply", "claim_ids": claims,
                                    "reply": True}, f"Re: {p['name']}", mid)
-        return f"replied: {intent}"
+        return {"summary": f"replied: {intent}"}
 
     # ---- owner and delivery ----
-    def approval(self, d: dict) -> str:
+    def approval(self, state) -> dict:
+        return {"summary": self._approval(state["event"]["payload"])}
+
+    def delivery(self, state) -> dict:
+        return {"summary": self._delivery(state["event"]["payload"])}
+
+    def owner_change(self, state) -> dict:
+        return {"summary": self._owner_change(state["event"]["payload"])}
+
+    def _approval(self, d: dict) -> str:
         aid, ok = d["approval_id"], d["decision"] == "approved"
         pending = self.mem.get("work", aid, "pending")
-        if not pending or self.mem.get("work", aid, "decision"):
+        if not pending:
             return "unknown or already decided"
         self.mem.write("work", aid, "decision", d["decision"], "owner", self.now)
         self.trace("lead", "approval", approval_id=aid, decision=d["decision"])
@@ -263,13 +305,13 @@ class Operator:
                                    "template_id": "reply", "reply": True}, "Your pilot", f"ordered:{who}")
         return "approved"
 
-    def delivery_update(self, d: dict) -> str:
+    def _delivery(self, d: dict) -> str:
         who = d["client"]
         self.send("delivery", {"to": who, "text": f"Your pilot is now: {d['state']}.", "template_id": "reply",
                                "reply": True}, "Your pilot", f"{d['order_id']}:{d['state']}")
         return "customer informed"
 
-    def owner_changed(self, d: dict) -> str:
+    def _owner_change(self, d: dict) -> str:
         if "product" in d and "prices" in d:
             prices = {**self.mem.get("business", "prices", "all", {}), d["product"]: d["prices"]}
             self.mem.write("business", "prices", "all", prices, "owner.changed", self.now)

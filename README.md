@@ -11,6 +11,10 @@ Also: registries (registry/), OFFER.md, RULES.md, scoped memory, the policy chec
 Also: five agents, the model connection and a simulated market of 30 teams (`uv run python -m sim.week`).
 Not yet: the connection to the Sim Hours market tools, so the relay still records events and answers "ignored".
 
+LangGraph (`operator_agent/graph.py`) routes each event to an agent and saves progress after every step, one
+prospect at a time, so a crashed task resumes where it stopped. Rules, the kill switch, the no-repeat send record
+and memory are our own code. Approvals do not use LangGraph's pause; they arrive as events.
+
 How messages are written: the model only says what a reply means; code writes the message from registry entries.
 This keeps claims and prices backed, at the cost of stiffer wording.
 

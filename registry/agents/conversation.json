@@ -1,0 +1,33 @@
+{
+  "id": "conversation",
+  "version": "1.0.0",
+  "role": "Conversation",
+  "goal": "Answer replies truthfully and book calls",
+  "context": {
+    "sources": [
+      "one_prospect",
+      "thread",
+      "product_claims",
+      "product_limits",
+      "prices",
+      "rules"
+    ],
+    "max_chars": 12000,
+    "kept_out": [
+      "other prospects"
+    ]
+  },
+  "writes": [
+    "prospect",
+    "work"
+  ],
+  "tools": [
+    "send",
+    "book_call",
+    "ask_owner"
+  ],
+  "triggers": [
+    "mail.received",
+    "call.updated"
+  ]
+}

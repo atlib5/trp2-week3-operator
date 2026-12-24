@@ -1,0 +1,26 @@
+{
+  "id": "research",
+  "version": "1.0.0",
+  "role": "Research",
+  "goal": "Find teams a product can really help",
+  "context": {
+    "sources": [
+      "product_fit",
+      "one_prospect"
+    ],
+    "max_chars": 6000,
+    "kept_out": [
+      "other prospects",
+      "prices"
+    ]
+  },
+  "writes": [
+    "prospect"
+  ],
+  "tools": [
+    "read_prospects"
+  ],
+  "triggers": [
+    "tick"
+  ]
+}

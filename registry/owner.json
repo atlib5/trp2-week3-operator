@@ -1,0 +1,17 @@
+{
+  "id": "owner",
+  "version": "1.0.0",
+  "name": "Harness developer",
+  "goal": {
+    "text": "Book qualified calls with small software teams",
+    "measure": "qualified calls booked",
+    "target": 4,
+    "days": 28
+  },
+  "approves": [
+    "new template",
+    "discount",
+    "pilot order"
+  ],
+  "max_discount_percent": 0
+}

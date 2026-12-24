@@ -1,0 +1,29 @@
+{
+  "id": "lead",
+  "version": "1.0.0",
+  "role": "Lead",
+  "goal": "Choose the next piece of work and report progress to the owner",
+  "context": {
+    "sources": [
+      "goal",
+      "pipeline_summary",
+      "open_approvals",
+      "due_followups"
+    ],
+    "max_chars": 6000,
+    "kept_out": [
+      "message bodies"
+    ]
+  },
+  "writes": [
+    "work"
+  ],
+  "tools": [
+    "delegate",
+    "report"
+  ],
+  "triggers": [
+    "tick",
+    "owner.changed"
+  ]
+}

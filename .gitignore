@@ -1,0 +1,15 @@
+# secrets
+.env
+.env.*
+!.env.example
+# run records (hold the world token and messages)
+data/
+*.db
+*.db-wal
+*.db-shm
+# local files
+.venv/
+__pycache__/
+.pytest_cache/
+*.log
+*.zip

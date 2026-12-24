@@ -1,0 +1,30 @@
+{
+  "id": "delivery",
+  "version": "1.0.0",
+  "role": "Pilot delivery",
+  "goal": "Order approved pilots and keep the customer informed",
+  "context": {
+    "sources": [
+      "one_prospect",
+      "product_entry",
+      "order_state"
+    ],
+    "max_chars": 6000,
+    "kept_out": [
+      "other prospects",
+      "unsent drafts"
+    ]
+  },
+  "writes": [
+    "work"
+  ],
+  "tools": [
+    "submit_order",
+    "order_status",
+    "send"
+  ],
+  "triggers": [
+    "approval.decided",
+    "delivery.updated"
+  ]
+}

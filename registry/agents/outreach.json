@@ -1,0 +1,28 @@
+{
+  "id": "outreach",
+  "version": "1.0.0",
+  "role": "Outreach",
+  "goal": "Write first messages and follow-ups",
+  "context": {
+    "sources": [
+      "one_prospect",
+      "product_claims",
+      "prices",
+      "rules"
+    ],
+    "max_chars": 8000,
+    "kept_out": [
+      "other prospects"
+    ]
+  },
+  "writes": [
+    "prospect",
+    "work"
+  ],
+  "tools": [
+    "send"
+  ],
+  "triggers": [
+    "tick"
+  ]
+}

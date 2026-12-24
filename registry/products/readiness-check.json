@@ -1,0 +1,33 @@
+{
+  "id": "readiness-check",
+  "version": "1.0.0",
+  "status": "live",
+  "owner": "owner",
+  "name": "Repository readiness check",
+  "delivers": "A short report on setup instructions, tests, CI settings and possible secrets in a repository",
+  "for_whom": "Teams about to hand a repository to someone else",
+  "prices": [
+    {
+      "id": "report",
+      "amount": 50,
+      "currency": "USD",
+      "unit": "one report"
+    }
+  ],
+  "claims": [
+    {
+      "id": "r-checks",
+      "text": "It reports whether setup instructions, tests and CI settings are present, and names files that may hold secrets.",
+      "evidence": [
+        "products/readiness_check/check.py",
+        "tests/test_core.py"
+      ]
+    }
+  ],
+  "limits": [
+    "It does not run the code or the tests",
+    "It can miss secrets",
+    "It does not fix anything"
+  ],
+  "delivery_channel": "local-report"
+}

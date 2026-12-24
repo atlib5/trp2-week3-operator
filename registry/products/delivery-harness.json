@@ -1,0 +1,54 @@
+{
+  "id": "delivery-harness",
+  "version": "1.0.0",
+  "status": "live",
+  "owner": "owner",
+  "name": "Delivery harness",
+  "delivers": "A small service app built from a client interview, and changes to it while it runs",
+  "for_whom": "Small software teams with a narrow, rule-based service they want built",
+  "prices": [
+    {
+      "id": "pilot",
+      "amount": 300,
+      "currency": "USD",
+      "unit": "paid pilot, up to 3 accepted changes"
+    },
+    {
+      "id": "change",
+      "amount": 120,
+      "currency": "USD",
+      "unit": "each further accepted change"
+    }
+  ],
+  "claims": [
+    {
+      "id": "h-contract",
+      "text": "It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status.",
+      "evidence": [
+        "week2:evidence/contract-check-pass.png"
+      ]
+    },
+    {
+      "id": "h-run",
+      "text": "In its final simulated client run it scored 78; earlier runs scored 42 and 63.",
+      "evidence": [
+        "week2:evidence/larkspur-final-debrief.png",
+        "week2:CLAIMS.md"
+      ]
+    },
+    {
+      "id": "h-approval",
+      "text": "In its automated tests, money above an approval limit is held until someone approves it.",
+      "evidence": [
+        "week2:tests/test_generic_app.py"
+      ]
+    }
+  ],
+  "limits": [
+    "Tested only in simulation, never with a paying client",
+    "It does not take on changes to an arbitrary existing codebase",
+    "Checks before release for a new client only confirm that the app starts",
+    "It does not meter its own cost"
+  ],
+  "delivery_channel": "factory-contract-v1"
+}

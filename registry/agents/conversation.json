@@ -5,12 +5,10 @@
   "goal": "Answer replies truthfully and book calls",
   "context": {
     "sources": [
+      "commitments",
       "one_prospect",
-      "thread",
-      "product_claims",
       "product_limits",
-      "prices",
-      "rules"
+      "product_claims"
     ],
     "max_chars": 12000,
     "kept_out": [

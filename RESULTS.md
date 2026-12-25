@@ -8,15 +8,17 @@ The replies and owner decisions are scripted by me. These show behaviour under t
 | Messages sent | 69 |
 | Pilots ordered | 2 |
 | End states | 5 booked, 2 ordered, 2 opted out, 2 declined, 2 no fit, 1 handed to owner; the rest still open |
-| Owner notices | 4 |
-| Model calls / failed / tokens | 20 / 0 / 14,595 (about 520 tokens per simulated day) |
+| Owner notices | 6 |
+| Model calls, tokens | run `uv run python -m scripts.report` after a model run; per agent and per day |
 | Billed cost | free tier |
 
 Per agent: all model use is the conversation agent.
 
-From a run without the model (same message and booking counts): 5 approvals asked and given (3 templates, 2 pilots),
-0 refused; sends blocked by follow-up limits are in the traces as tier never. Claims sent: `h-contract` 27,
-`r-checks` 5, `h-run` 3, `h-approval` 3; their evidence files are in `registry/products/`.
+Forecast: 20% of follow-ups would get a reply. Scored on day 14: 0 of 14. The agent then stops after 2 unanswered
+messages instead of 3. Some scripted replies arrive two weeks late, so day 14 is early for this score.
+
+5 approvals asked and given (3 templates, 2 pilots), 0 refused. Sends blocked by follow-up limits are in the traces
+as tier never. Claim evidence files are in `registry/products/`.
 
 The pilot channel in the simulation is a fake. No order has reached the Week 2 harness.
 

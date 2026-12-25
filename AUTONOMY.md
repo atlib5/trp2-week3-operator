@@ -6,7 +6,9 @@
 |---|---|
 | Qualifies prospects | traces: research, qualify |
 | Sends approved templates and answers replies | traces: send, tier act |
-| Books a call in a free slot | test `test_pilots_and_calls_happen_once` (bookings are not traced) |
+| Books a call in a free slot | traces: write, book_call |
+| Forgets a person on request | traces: conversation, forget |
+| Writes less often when follow-ups get no replies | traces: forecast_scored |
 | Stops writing to someone who opts out | traces: conversation, opt_out |
 
 | Waits for the owner | Backed by |

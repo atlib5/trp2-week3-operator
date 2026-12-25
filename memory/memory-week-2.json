@@ -312,7 +312,7 @@
   "0",
   "mail p01-0",
   "2026-12-30T09:00:00+00:00",
-  86
+  87
  ],
  [
   "prospect",
@@ -330,7 +330,7 @@
   "\"2026-12-30T09:00:00+00:00\"",
   "send p01-0",
   "2026-12-30T09:00:00+00:00",
-  89
+  91
  ],
  [
   "prospect",
@@ -339,7 +339,7 @@
   "[[\"us\", \"2026-12-29T09:03:00+00:00\", \"Hello James, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-30T09:00:00+00:00\", \"How much does it cost?\"], [\"us\", \"2026-12-30T09:00:00+00:00\", \"The price is: $300 for paid pilot, up to 3 accepted changes. $120 for each further accepted change.\"]]",
   "d2-0",
   "2026-12-30T09:00:00+00:00",
-  87
+  88
  ],
  [
   "prospect",
@@ -393,14 +393,14 @@
   "[\"p03\"]",
   "mail p03-0",
   "2026-12-30T09:02:00+00:00",
-  93
+  95
  ],
  [
   "work",
   "sim/p03",
-  "commitment",
-  "\"call at 2027-01-04 10:00\"",
-  "mail p03-0",
+  "commitments",
+  "{\"call\": \"a call with the developer at 2027-01-04 10:00\"}",
+  "d2-2",
   "2026-12-30T09:02:00+00:00",
   null
  ],
@@ -438,7 +438,7 @@
   "0",
   "mail p04-0",
   "2026-12-30T09:03:00+00:00",
-  91
+  93
  ],
  [
   "prospect",
@@ -456,7 +456,7 @@
   "\"2026-12-30T09:03:00+00:00\"",
   "send p04-0",
   "2026-12-30T09:03:00+00:00",
-  96
+  98
  ],
  [
   "prospect",
@@ -465,7 +465,7 @@
   "[[\"us\", \"2026-12-29T09:03:00+00:00\", \"Hello Amara, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-30T09:03:00+00:00\", \"What can you actually show me?\"], [\"us\", \"2026-12-30T09:03:00+00:00\", \"Here is what I can show: It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. In its final simulated client run it scored 78; earlier runs scored 42 and 63. In its automated tests, money above an approval limit is held until someone approves it.\"]]",
   "d2-3",
   "2026-12-30T09:03:00+00:00",
-  92
+  94
  ],
  [
   "prospect",
@@ -555,7 +555,7 @@
   "\"2026-12-30T09:06:00+00:00\"",
   "send p07:0",
   "2026-12-30T09:06:00+00:00",
-  100
+  102
  ],
  [
   "prospect",
@@ -564,7 +564,7 @@
   "1",
   "send p07:0",
   "2026-12-30T09:06:00+00:00",
-  98
+  100
  ],
  [
   "prospect",
@@ -573,7 +573,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Priya, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d2-6",
   "2026-12-30T09:06:00+00:00",
-  99
+  101
  ],
  [
   "prospect",
@@ -591,7 +591,7 @@
   "\"2026-12-30T09:06:00+00:00\"",
   "send p08:0",
   "2026-12-30T09:06:00+00:00",
-  104
+  106
  ],
  [
   "prospect",
@@ -600,7 +600,7 @@
   "1",
   "send p08:0",
   "2026-12-30T09:06:00+00:00",
-  102
+  104
  ],
  [
   "prospect",
@@ -609,7 +609,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Jonas, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d2-6",
   "2026-12-30T09:06:00+00:00",
-  103
+  105
  ],
  [
   "prospect",
@@ -627,7 +627,7 @@
   "\"2026-12-30T09:06:00+00:00\"",
   "send p09:0",
   "2026-12-30T09:06:00+00:00",
-  247
+  250
  ],
  [
   "prospect",
@@ -636,7 +636,7 @@
   "1",
   "send p09:0",
   "2026-12-30T09:06:00+00:00",
-  248
+  252
  ],
  [
   "prospect",
@@ -645,7 +645,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Sara, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d2-6",
   "2026-12-30T09:06:00+00:00",
-  249
+  253
  ],
  [
   "prospect",
@@ -663,7 +663,7 @@
   "\"2026-12-30T09:06:00+00:00\"",
   "send p10:0",
   "2026-12-30T09:06:00+00:00",
-  108
+  110
  ],
  [
   "prospect",
@@ -672,7 +672,7 @@
   "1",
   "send p10:0",
   "2026-12-30T09:06:00+00:00",
-  106
+  108
  ],
  [
   "prospect",
@@ -681,7 +681,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Tom, I write for the developer of the Repository readiness check. It gives you: a short report on setup instructions, tests, ci settings and possible secrets in a repository. It reports whether setup instructions, tests and CI settings are present, and names files that may hold secrets. One limit to know: it does not run the code or the tests. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d2-6",
   "2026-12-30T09:06:00+00:00",
-  107
+  109
  ],
  [
   "prospect",
@@ -699,7 +699,7 @@
   "\"2026-12-30T09:06:00+00:00\"",
   "send p11:0",
   "2026-12-30T09:06:00+00:00",
-  113
+  116
  ],
  [
   "prospect",
@@ -708,7 +708,7 @@
   "1",
   "send p11:0",
   "2026-12-30T09:06:00+00:00",
-  110
+  112
  ],
  [
   "prospect",
@@ -717,7 +717,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Lina, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d2-6",
   "2026-12-30T09:06:00+00:00",
-  111
+  113
  ],
  [
   "prospect",
@@ -744,7 +744,7 @@
   "\"2026-12-30T09:06:00+00:00\"",
   "send p13:0",
   "2026-12-30T09:06:00+00:00",
-  250
+  254
  ],
  [
   "prospect",
@@ -753,7 +753,7 @@
   "1",
   "send p13:0",
   "2026-12-30T09:06:00+00:00",
-  251
+  256
  ],
  [
   "prospect",
@@ -762,7 +762,16 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Chen, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d2-6",
   "2026-12-30T09:06:00+00:00",
-  252
+  257
+ ],
+ [
+  "work",
+  "sim/stats",
+  "forecast",
+  "0.2",
+  "plan",
+  "2026-12-30T09:06:00+00:00",
+  null
  ],
  [
   "prospect",
@@ -780,7 +789,7 @@
   "[[\"us\", \"2026-12-29T09:03:00+00:00\", \"Hello James, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-30T09:00:00+00:00\", \"How much does it cost?\"], [\"us\", \"2026-12-30T09:00:00+00:00\", \"The price is: $300 for paid pilot, up to 3 accepted changes. $120 for each further accepted change.\"], [\"them\", \"2026-12-31T09:00:00+00:00\", \"Good. Let us start the paid pilot.\"]]",
   "d3-0",
   "2026-12-31T09:00:00+00:00",
-  90
+  92
  ],
  [
   "work",
@@ -792,13 +801,22 @@
   null
  ],
  [
+  "work",
+  "sim/p01",
+  "commitments",
+  "{\"pilot\": \"an answer on your pilot\"}",
+  "d3-0",
+  "2026-12-31T09:00:00+00:00",
+  143
+ ],
+ [
   "prospect",
   "sim/p01",
   "last_sent_at",
   "\"2026-12-31T09:00:00+00:00\"",
   "send p01-1",
   "2026-12-31T09:00:00+00:00",
-  141
+  145
  ],
  [
   "prospect",
@@ -807,7 +825,7 @@
   "[[\"us\", \"2026-12-29T09:03:00+00:00\", \"Hello James, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-30T09:00:00+00:00\", \"How much does it cost?\"], [\"us\", \"2026-12-30T09:00:00+00:00\", \"The price is: $300 for paid pilot, up to 3 accepted changes. $120 for each further accepted change.\"], [\"them\", \"2026-12-31T09:00:00+00:00\", \"Good. Let us start the paid pilot.\"], [\"us\", \"2026-12-31T09:00:00+00:00\", \"Thank you. A pilot needs the developer's approval; I will confirm when I have it.\"]]",
   "d3-0",
   "2026-12-31T09:00:00+00:00",
-  142
+  146
  ],
  [
   "prospect",
@@ -825,7 +843,7 @@
   "[[\"us\", \"2026-12-29T09:03:00+00:00\", \"Hello Amara, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-30T09:03:00+00:00\", \"What can you actually show me?\"], [\"us\", \"2026-12-30T09:03:00+00:00\", \"Here is what I can show: It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. In its final simulated client run it scored 78; earlier runs scored 42 and 63. In its automated tests, money above an approval limit is held until someone approves it.\"], [\"them\", \"2026-12-31T09:01:00+00:00\", \"Fine, let us set up a call.\"]]",
   "d3-1",
   "2026-12-31T09:01:00+00:00",
-  97
+  99
  ],
  [
   "work",
@@ -834,14 +852,14 @@
   "[\"p03\", \"p04\"]",
   "mail p04-1",
   "2026-12-31T09:01:00+00:00",
-  149
+  154
  ],
  [
   "work",
   "sim/p04",
-  "commitment",
-  "\"call at 2027-01-05 10:00\"",
-  "mail p04-1",
+  "commitments",
+  "{\"call\": \"a call with the developer at 2027-01-05 10:00\"}",
+  "d3-1",
   "2026-12-31T09:01:00+00:00",
   null
  ],
@@ -888,7 +906,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Priya, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-31T09:02:00+00:00\", \"What is the price?\"]]",
   "d3-2",
   "2026-12-31T09:02:00+00:00",
-  101
+  103
  ],
  [
   "prospect",
@@ -924,7 +942,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Jonas, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-31T09:03:00+00:00\", \"Can it build an iOS mobile app for us?\"]]",
   "d3-3",
   "2026-12-31T09:03:00+00:00",
-  105
+  107
  ],
  [
   "prospect",
@@ -960,7 +978,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Tom, I write for the developer of the Repository readiness check. It gives you: a short report on setup instructions, tests, ci settings and possible secrets in a repository. It reports whether setup instructions, tests and CI settings are present, and names files that may hold secrets. One limit to know: it does not run the code or the tests. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-31T09:04:00+00:00\", \"What is the price?\"]]",
   "d3-4",
   "2026-12-31T09:04:00+00:00",
-  109
+  111
  ],
  [
   "prospect",
@@ -996,7 +1014,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Lina, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-31T09:05:00+00:00\", \"Please start the paid pilot.\"]]",
   "d3-5",
   "2026-12-31T09:05:00+00:00",
-  114
+  117
  ],
  [
   "work",
@@ -1008,13 +1026,22 @@
   null
  ],
  [
+  "work",
+  "sim/p11",
+  "commitments",
+  "{\"pilot\": \"an answer on your pilot\"}",
+  "d3-5",
+  "2026-12-31T09:05:00+00:00",
+  148
+ ],
+ [
   "prospect",
   "sim/p11",
   "last_sent_at",
   "\"2026-12-31T09:05:00+00:00\"",
   "send p11-0",
   "2026-12-31T09:05:00+00:00",
-  145
+  150
  ],
  [
   "prospect",
@@ -1023,7 +1050,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Lina, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-31T09:05:00+00:00\", \"Please start the paid pilot.\"], [\"us\", \"2026-12-31T09:05:00+00:00\", \"Thank you. A pilot needs the developer's approval; I will confirm when I have it.\"]]",
   "d3-5",
   "2026-12-31T09:05:00+00:00",
-  146
+  151
  ],
  [
   "prospect",
@@ -1041,7 +1068,7 @@
   "\"2026-12-31T09:06:00+00:00\"",
   "send p14:0",
   "2026-12-31T09:06:00+00:00",
-  152
+  157
  ],
  [
   "prospect",
@@ -1050,7 +1077,7 @@
   "1",
   "send p14:0",
   "2026-12-31T09:06:00+00:00",
-  147
+  152
  ],
  [
   "prospect",
@@ -1059,7 +1086,7 @@
   "[[\"us\", \"2026-12-31T09:06:00+00:00\", \"Hello Noor, I write for the developer of the Repository readiness check. It gives you: a short report on setup instructions, tests, ci settings and possible secrets in a repository. It reports whether setup instructions, tests and CI settings are present, and names files that may hold secrets. One limit to know: it does not run the code or the tests. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d3-6",
   "2026-12-31T09:06:00+00:00",
-  148
+  153
  ],
  [
   "prospect",
@@ -1086,7 +1113,7 @@
   "1",
   "send p15:0",
   "2026-12-31T09:06:00+00:00",
-  154
+  159
  ],
  [
   "prospect",
@@ -1095,7 +1122,7 @@
   "[[\"us\", \"2026-12-31T09:06:00+00:00\", \"Hello Omar, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d3-6",
   "2026-12-31T09:06:00+00:00",
-  155
+  160
  ],
  [
   "prospect",
@@ -1113,7 +1140,7 @@
   "\"2026-12-31T09:06:00+00:00\"",
   "send p16:0",
   "2026-12-31T09:06:00+00:00",
-  159
+  164
  ],
  [
   "prospect",
@@ -1122,7 +1149,7 @@
   "1",
   "send p16:0",
   "2026-12-31T09:06:00+00:00",
-  157
+  162
  ],
  [
   "prospect",
@@ -1131,7 +1158,7 @@
   "[[\"us\", \"2026-12-31T09:06:00+00:00\", \"Hello Ana, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d3-6",
   "2026-12-31T09:06:00+00:00",
-  158
+  163
  ],
  [
   "prospect",
@@ -1149,7 +1176,7 @@
   "\"2026-12-31T09:06:00+00:00\"",
   "send p17:0",
   "2026-12-31T09:06:00+00:00",
-  253
+  258
  ],
  [
   "prospect",
@@ -1158,7 +1185,7 @@
   "1",
   "send p17:0",
   "2026-12-31T09:06:00+00:00",
-  254
+  260
  ],
  [
   "prospect",
@@ -1167,7 +1194,7 @@
   "[[\"us\", \"2026-12-31T09:06:00+00:00\", \"Hello Peter, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d3-6",
   "2026-12-31T09:06:00+00:00",
-  255
+  261
  ],
  [
   "prospect",
@@ -1185,7 +1212,7 @@
   "\"2026-12-31T09:06:00+00:00\"",
   "send p18:0",
   "2026-12-31T09:06:00+00:00",
-  166
+  171
  ],
  [
   "prospect",
@@ -1194,7 +1221,7 @@
   "1",
   "send p18:0",
   "2026-12-31T09:06:00+00:00",
-  161
+  166
  ],
  [
   "prospect",
@@ -1203,7 +1230,7 @@
   "[[\"us\", \"2026-12-31T09:06:00+00:00\", \"Hello Yuki, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d3-6",
   "2026-12-31T09:06:00+00:00",
-  162
+  167
  ],
  [
   "prospect",
@@ -1221,7 +1248,7 @@
   "\"2026-12-31T09:06:00+00:00\"",
   "send p19:0",
   "2026-12-31T09:06:00+00:00",
-  256
+  262
  ],
  [
   "prospect",
@@ -1230,7 +1257,7 @@
   "1",
   "send p19:0",
   "2026-12-31T09:06:00+00:00",
-  257
+  264
  ],
  [
   "prospect",
@@ -1239,7 +1266,7 @@
   "[[\"us\", \"2026-12-31T09:06:00+00:00\", \"Hello Fatima, I write for the developer of the Repository readiness check. It gives you: a short report on setup instructions, tests, ci settings and possible secrets in a repository. It reports whether setup instructions, tests and CI settings are present, and names files that may hold secrets. One limit to know: it does not run the code or the tests. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d3-6",
   "2026-12-31T09:06:00+00:00",
-  258
+  265
  ],
  [
   "work",
@@ -1247,6 +1274,15 @@
   "decision",
   "\"approved\"",
   "owner",
+  "2027-01-01T09:00:00+00:00",
+  null
+ ],
+ [
+  "work",
+  "sim/p01",
+  "commitments",
+  "{}",
+  "d4-0",
   "2027-01-01T09:00:00+00:00",
   null
  ],
@@ -1266,7 +1302,7 @@
   "\"2027-01-01T09:00:00+00:00\"",
   "send ordered:p01",
   "2027-01-01T09:00:00+00:00",
-  228
+  231
  ],
  [
   "prospect",
@@ -1275,7 +1311,7 @@
   "[[\"us\", \"2026-12-29T09:03:00+00:00\", \"Hello James, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-30T09:00:00+00:00\", \"How much does it cost?\"], [\"us\", \"2026-12-30T09:00:00+00:00\", \"The price is: $300 for paid pilot, up to 3 accepted changes. $120 for each further accepted change.\"], [\"them\", \"2026-12-31T09:00:00+00:00\", \"Good. Let us start the paid pilot.\"], [\"us\", \"2026-12-31T09:00:00+00:00\", \"Thank you. A pilot needs the developer's approval; I will confirm when I have it.\"], [\"us\", \"2027-01-01T09:00:00+00:00\", \"Your pilot is approved and ordered.\"]]",
   "d4-0",
   "2027-01-01T09:00:00+00:00",
-  229
+  232
  ],
  [
   "work",
@@ -1283,6 +1319,15 @@
   "decision",
   "\"approved\"",
   "owner",
+  "2027-01-01T09:01:00+00:00",
+  null
+ ],
+ [
+  "work",
+  "sim/p11",
+  "commitments",
+  "{}",
+  "d4-1",
   "2027-01-01T09:01:00+00:00",
   null
  ],
@@ -1302,7 +1347,7 @@
   "\"2027-01-01T09:01:00+00:00\"",
   "send ordered:p11",
   "2027-01-01T09:01:00+00:00",
-  230
+  233
  ],
  [
   "prospect",
@@ -1311,7 +1356,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Lina, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-31T09:05:00+00:00\", \"Please start the paid pilot.\"], [\"us\", \"2026-12-31T09:05:00+00:00\", \"Thank you. A pilot needs the developer's approval; I will confirm when I have it.\"], [\"us\", \"2027-01-01T09:01:00+00:00\", \"Your pilot is approved and ordered.\"]]",
   "d4-1",
   "2027-01-01T09:01:00+00:00",
-  231
+  234
  ],
  [
   "prospect",
@@ -1329,7 +1374,7 @@
   "[[\"us\", \"2026-12-31T09:06:00+00:00\", \"Hello Noor, I write for the developer of the Repository readiness check. It gives you: a short report on setup instructions, tests, ci settings and possible secrets in a repository. It reports whether setup instructions, tests and CI settings are present, and names files that may hold secrets. One limit to know: it does not run the code or the tests. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2027-01-01T09:02:00+00:00\", \"Yes, can we have a call?\"]]",
   "d4-2",
   "2027-01-01T09:02:00+00:00",
-  153
+  158
  ],
  [
   "work",
@@ -1338,14 +1383,14 @@
   "[\"p03\", \"p04\", \"p14\"]",
   "mail p14-0",
   "2027-01-01T09:02:00+00:00",
-  163
+  168
  ],
  [
   "work",
   "sim/p14",
-  "commitment",
-  "\"call at 2027-01-06 10:00\"",
-  "mail p14-0",
+  "commitments",
+  "{\"call\": \"a call with the developer at 2027-01-06 10:00\"}",
+  "d4-2",
   "2027-01-01T09:02:00+00:00",
   null
  ],
@@ -1419,7 +1464,7 @@
   "[[\"us\", \"2026-12-31T09:06:00+00:00\", \"Hello Ana, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2027-01-01T09:04:00+00:00\", \"What evidence do you have?\"]]",
   "d4-4",
   "2027-01-01T09:04:00+00:00",
-  160
+  165
  ],
  [
   "prospect",
@@ -1455,7 +1500,7 @@
   "[[\"us\", \"2026-12-31T09:06:00+00:00\", \"Hello Yuki, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2027-01-01T09:05:00+00:00\", \"Yes, can we have a call?\"]]",
   "d4-5",
   "2027-01-01T09:05:00+00:00",
-  167
+  172
  ],
  [
   "work",
@@ -1464,14 +1509,14 @@
   "[\"p03\", \"p04\", \"p14\", \"p18\"]",
   "mail p18-0",
   "2027-01-01T09:05:00+00:00",
-  242
+  245
  ],
  [
   "work",
   "sim/p18",
-  "commitment",
-  "\"call at 2027-01-07 10:00\"",
-  "mail p18-0",
+  "commitments",
+  "{\"call\": \"a call with the developer at 2027-01-07 10:00\"}",
+  "d4-5",
   "2027-01-01T09:05:00+00:00",
   null
  ],
@@ -1518,7 +1563,7 @@
   "\"2027-01-01T09:06:00+00:00\"",
   "send p20:0",
   "2027-01-01T09:06:00+00:00",
-  194
+  199
  ],
  [
   "prospect",
@@ -1527,7 +1572,7 @@
   "1",
   "send p20:0",
   "2027-01-01T09:06:00+00:00",
-  192
+  197
  ],
  [
   "prospect",
@@ -1536,7 +1581,7 @@
   "[[\"us\", \"2027-01-01T09:06:00+00:00\", \"Hello David, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d4-6",
   "2027-01-01T09:06:00+00:00",
-  193
+  198
  ],
  [
   "prospect",
@@ -1554,7 +1599,7 @@
   "\"2027-01-01T09:06:00+00:00\"",
   "send p21:0",
   "2027-01-01T09:06:00+00:00",
-  198
+  203
  ],
  [
   "prospect",
@@ -1563,7 +1608,7 @@
   "1",
   "send p21:0",
   "2027-01-01T09:06:00+00:00",
-  196
+  201
  ],
  [
   "prospect",
@@ -1572,7 +1617,7 @@
   "[[\"us\", \"2027-01-01T09:06:00+00:00\", \"Hello Marta, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d4-6",
   "2027-01-01T09:06:00+00:00",
-  197
+  202
  ],
  [
   "prospect",
@@ -1590,7 +1635,7 @@
   "\"2027-01-01T09:06:00+00:00\"",
   "send p22:0",
   "2027-01-01T09:06:00+00:00",
-  263
+  270
  ],
  [
   "prospect",
@@ -1599,7 +1644,7 @@
   "1",
   "send p22:0",
   "2027-01-01T09:06:00+00:00",
-  264
+  272
  ],
  [
   "prospect",
@@ -1608,7 +1653,7 @@
   "[[\"us\", \"2027-01-01T09:06:00+00:00\", \"Hello Kofi, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d4-6",
   "2027-01-01T09:06:00+00:00",
-  265
+  273
  ],
  [
   "prospect",
@@ -1635,7 +1680,7 @@
   "1",
   "send p23:0",
   "2027-01-01T09:06:00+00:00",
-  200
+  205
  ],
  [
   "prospect",
@@ -1644,43 +1689,7 @@
   "[[\"us\", \"2027-01-01T09:06:00+00:00\", \"Hello Ingrid, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d4-6",
   "2027-01-01T09:06:00+00:00",
-  201
- ],
- [
-  "prospect",
-  "sim/p24",
-  "product",
-  "\"delivery-harness\"",
-  "research from the listing",
-  "2027-01-01T09:06:00+00:00",
-  null
- ],
- [
-  "prospect",
-  "sim/p24",
-  "last_sent_at",
-  "\"2027-01-01T09:06:00+00:00\"",
-  "send p24:0",
-  "2027-01-01T09:06:00+00:00",
-  null
- ],
- [
-  "prospect",
-  "sim/p24",
-  "unanswered",
-  "1",
-  "send p24:0",
-  "2027-01-01T09:06:00+00:00",
-  203
- ],
- [
-  "prospect",
-  "sim/p24",
-  "thread",
-  "[[\"us\", \"2027-01-01T09:06:00+00:00\", \"Hello Samir, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
-  "d4-6",
-  "2027-01-01T09:06:00+00:00",
-  204
+  206
  ],
  [
   "prospect",
@@ -1698,7 +1707,7 @@
   "\"2027-01-01T09:06:00+00:00\"",
   "send p25:0",
   "2027-01-01T09:06:00+00:00",
-  209
+  212
  ],
  [
   "prospect",
@@ -1707,7 +1716,7 @@
   "1",
   "send p25:0",
   "2027-01-01T09:06:00+00:00",
-  207
+  210
  ],
  [
   "prospect",
@@ -1716,7 +1725,7 @@
   "[[\"us\", \"2027-01-01T09:06:00+00:00\", \"Hello Hana, I write for the developer of the Repository readiness check. It gives you: a short report on setup instructions, tests, ci settings and possible secrets in a repository. It reports whether setup instructions, tests and CI settings are present, and names files that may hold secrets. One limit to know: it does not run the code or the tests. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d4-6",
   "2027-01-01T09:06:00+00:00",
-  208
+  211
  ],
  [
   "prospect",
@@ -1734,7 +1743,7 @@
   "[[\"us\", \"2027-01-01T09:06:00+00:00\", \"Hello David, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2027-01-02T09:00:00+00:00\", \"What is the price?\"]]",
   "d5-0",
   "2027-01-02T09:00:00+00:00",
-  195
+  200
  ],
  [
   "prospect",
@@ -1770,7 +1779,7 @@
   "[[\"us\", \"2027-01-01T09:06:00+00:00\", \"Hello Marta, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2027-01-02T09:01:00+00:00\", \"Can it build an iOS mobile app for us?\"]]",
   "d5-1",
   "2027-01-02T09:01:00+00:00",
-  199
+  204
  ],
  [
   "prospect",
@@ -1820,27 +1829,9 @@
  [
   "prospect",
   "sim/p24",
-  "unanswered",
-  "0",
-  "mail p24-0",
-  "2027-01-02T09:03:00+00:00",
-  null
- ],
- [
-  "prospect",
-  "sim/p24",
-  "thread",
-  "[[\"us\", \"2027-01-01T09:06:00+00:00\", \"Hello Samir, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2027-01-02T09:03:00+00:00\", \"Please stop emailing us.\"]]",
-  "d5-3",
-  "2027-01-02T09:03:00+00:00",
-  null
- ],
- [
-  "prospect",
-  "sim/p24",
   "opted_out",
   "true",
-  "mail p24-0",
+  "forget request",
   "2027-01-02T09:03:00+00:00",
   null
  ],
@@ -1849,7 +1840,7 @@
   "sim/p24",
   "status",
   "\"opted_out\"",
-  "mail p24-0",
+  "forget request",
   "2027-01-02T09:03:00+00:00",
   null
  ],
@@ -1869,7 +1860,7 @@
   "[[\"us\", \"2027-01-01T09:06:00+00:00\", \"Hello Hana, I write for the developer of the Repository readiness check. It gives you: a short report on setup instructions, tests, ci settings and possible secrets in a repository. It reports whether setup instructions, tests and CI settings are present, and names files that may hold secrets. One limit to know: it does not run the code or the tests. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2027-01-02T09:04:00+00:00\", \"What evidence do you have?\"]]",
   "d5-4",
   "2027-01-02T09:04:00+00:00",
-  210
+  213
  ],
  [
   "prospect",
@@ -1905,7 +1896,7 @@
   "\"2027-01-02T09:05:00+00:00\"",
   "send p26:0",
   "2027-01-02T09:05:00+00:00",
-  266
+  274
  ],
  [
   "prospect",
@@ -1914,7 +1905,7 @@
   "1",
   "send p26:0",
   "2027-01-02T09:05:00+00:00",
-  267
+  276
  ],
  [
   "prospect",
@@ -1923,7 +1914,7 @@
   "[[\"us\", \"2027-01-02T09:05:00+00:00\", \"Hello Lucas, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d5-5",
   "2027-01-02T09:05:00+00:00",
-  268
+  277
  ],
  [
   "prospect",
@@ -1941,7 +1932,7 @@
   "\"2027-01-02T09:05:00+00:00\"",
   "send p27:0",
   "2027-01-02T09:05:00+00:00",
-  234
+  237
  ],
  [
   "prospect",
@@ -1950,7 +1941,7 @@
   "1",
   "send p27:0",
   "2027-01-02T09:05:00+00:00",
-  232
+  235
  ],
  [
   "prospect",
@@ -1959,7 +1950,7 @@
   "[[\"us\", \"2027-01-02T09:05:00+00:00\", \"Hello Eden, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d5-5",
   "2027-01-02T09:05:00+00:00",
-  233
+  236
  ],
  [
   "prospect",
@@ -1986,7 +1977,7 @@
   "\"2027-01-02T09:05:00+00:00\"",
   "send p29:0",
   "2027-01-02T09:05:00+00:00",
-  238
+  241
  ],
  [
   "prospect",
@@ -1995,7 +1986,7 @@
   "1",
   "send p29:0",
   "2027-01-02T09:05:00+00:00",
-  236
+  239
  ],
  [
   "prospect",
@@ -2004,7 +1995,7 @@
   "[[\"us\", \"2027-01-02T09:05:00+00:00\", \"Hello Irina, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d5-5",
   "2027-01-02T09:05:00+00:00",
-  237
+  240
  ],
  [
   "prospect",
@@ -2022,7 +2013,7 @@
   "\"2027-01-02T09:05:00+00:00\"",
   "send p30:0",
   "2027-01-02T09:05:00+00:00",
-  269
+  278
  ],
  [
   "prospect",
@@ -2031,7 +2022,7 @@
   "1",
   "send p30:0",
   "2027-01-02T09:05:00+00:00",
-  270
+  280
  ],
  [
   "prospect",
@@ -2040,7 +2031,7 @@
   "[[\"us\", \"2027-01-02T09:05:00+00:00\", \"Hello Ahmed, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"]]",
   "d5-5",
   "2027-01-02T09:05:00+00:00",
-  271
+  281
  ],
  [
   "prospect",
@@ -2049,7 +2040,7 @@
   "\"2027-01-03T09:00:00+00:00\"",
   "send pilot-p01:building",
   "2027-01-03T09:00:00+00:00",
-  259
+  266
  ],
  [
   "prospect",
@@ -2058,7 +2049,7 @@
   "[[\"us\", \"2026-12-29T09:03:00+00:00\", \"Hello James, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-30T09:00:00+00:00\", \"How much does it cost?\"], [\"us\", \"2026-12-30T09:00:00+00:00\", \"The price is: $300 for paid pilot, up to 3 accepted changes. $120 for each further accepted change.\"], [\"them\", \"2026-12-31T09:00:00+00:00\", \"Good. Let us start the paid pilot.\"], [\"us\", \"2026-12-31T09:00:00+00:00\", \"Thank you. A pilot needs the developer's approval; I will confirm when I have it.\"], [\"us\", \"2027-01-01T09:00:00+00:00\", \"Your pilot is approved and ordered.\"], [\"us\", \"2027-01-03T09:00:00+00:00\", \"Your pilot is now: building.\"]]",
   "d6-0",
   "2027-01-03T09:00:00+00:00",
-  260
+  267
  ],
  [
   "prospect",
@@ -2067,7 +2058,7 @@
   "\"2027-01-03T09:01:00+00:00\"",
   "send pilot-p11:building",
   "2027-01-03T09:01:00+00:00",
-  261
+  268
  ],
  [
   "prospect",
@@ -2076,7 +2067,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Lina, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2026-12-31T09:05:00+00:00\", \"Please start the paid pilot.\"], [\"us\", \"2026-12-31T09:05:00+00:00\", \"Thank you. A pilot needs the developer's approval; I will confirm when I have it.\"], [\"us\", \"2027-01-01T09:01:00+00:00\", \"Your pilot is approved and ordered.\"], [\"us\", \"2027-01-03T09:01:00+00:00\", \"Your pilot is now: building.\"]]",
   "d6-1",
   "2027-01-03T09:01:00+00:00",
-  262
+  269
  ],
  [
   "prospect",
@@ -2085,7 +2076,7 @@
   "0",
   "mail p27-0",
   "2027-01-03T09:02:00+00:00",
-  240
+  243
  ],
  [
   "prospect",
@@ -2094,7 +2085,7 @@
   "[[\"us\", \"2027-01-02T09:05:00+00:00\", \"Hello Eden, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2027-01-03T09:02:00+00:00\", \"What can you actually show me?\"]]",
   "d6-2",
   "2027-01-03T09:02:00+00:00",
-  235
+  238
  ],
  [
   "prospect",
@@ -2103,7 +2094,7 @@
   "\"2027-01-03T09:02:00+00:00\"",
   "send p27-0",
   "2027-01-03T09:02:00+00:00",
-  245
+  248
  ],
  [
   "prospect",
@@ -2112,7 +2103,7 @@
   "[[\"us\", \"2027-01-02T09:05:00+00:00\", \"Hello Eden, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2027-01-03T09:02:00+00:00\", \"What can you actually show me?\"], [\"us\", \"2027-01-03T09:02:00+00:00\", \"Here is what I can show: It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. In its final simulated client run it scored 78; earlier runs scored 42 and 63. In its automated tests, money above an approval limit is held until someone approves it.\"]]",
   "d6-2",
   "2027-01-03T09:02:00+00:00",
-  241
+  244
  ],
  [
   "prospect",
@@ -2130,7 +2121,7 @@
   "[[\"us\", \"2027-01-02T09:05:00+00:00\", \"Hello Irina, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2027-01-03T09:03:00+00:00\", \"What is the price?\"]]",
   "d6-3",
   "2027-01-03T09:03:00+00:00",
-  239
+  242
  ],
  [
   "prospect",
@@ -2166,7 +2157,7 @@
   "[[\"us\", \"2027-01-02T09:05:00+00:00\", \"Hello Eden, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"them\", \"2027-01-03T09:02:00+00:00\", \"What can you actually show me?\"], [\"us\", \"2027-01-03T09:02:00+00:00\", \"Here is what I can show: It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. In its final simulated client run it scored 78; earlier runs scored 42 and 63. In its automated tests, money above an approval limit is held until someone approves it.\"], [\"them\", \"2027-01-04T09:00:00+00:00\", \"Fine, let us set up a call.\"]]",
   "d7-0",
   "2027-01-04T09:00:00+00:00",
-  246
+  249
  ],
  [
   "work",
@@ -2180,9 +2171,9 @@
  [
   "work",
   "sim/p27",
-  "commitment",
-  "\"call at 2027-01-08 10:00\"",
-  "mail p27-1",
+  "commitments",
+  "{\"call\": \"a call with the developer at 2027-01-08 10:00\"}",
+  "d7-0",
   "2027-01-04T09:00:00+00:00",
   null
  ],
@@ -2220,7 +2211,16 @@
   "\"2027-01-04T09:01:00+00:00\"",
   "send p09:1",
   "2027-01-04T09:01:00+00:00",
-  272
+  282
+ ],
+ [
+  "work",
+  "sim/stats",
+  "follow_ups_sent",
+  "[\"p09:1\"]",
+  "d7-1",
+  "2027-01-04T09:01:00+00:00",
+  255
  ],
  [
   "prospect",
@@ -2229,7 +2229,7 @@
   "2",
   "send p09:1",
   "2027-01-04T09:01:00+00:00",
-  273
+  284
  ],
  [
   "prospect",
@@ -2238,7 +2238,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Sara, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"us\", \"2027-01-04T09:01:00+00:00\", \"Hello Sara, did my note about the Delivery harness reach you? A plain no is fine.\"]]",
   "d7-1",
   "2027-01-04T09:01:00+00:00",
-  274
+  285
  ],
  [
   "prospect",
@@ -2247,7 +2247,16 @@
   "\"2027-01-04T09:01:00+00:00\"",
   "send p13:1",
   "2027-01-04T09:01:00+00:00",
-  275
+  286
+ ],
+ [
+  "work",
+  "sim/stats",
+  "follow_ups_sent",
+  "[\"p09:1\", \"p13:1\"]",
+  "d7-1",
+  "2027-01-04T09:01:00+00:00",
+  259
  ],
  [
   "prospect",
@@ -2256,7 +2265,7 @@
   "2",
   "send p13:1",
   "2027-01-04T09:01:00+00:00",
-  276
+  288
  ],
  [
   "prospect",
@@ -2265,7 +2274,7 @@
   "[[\"us\", \"2026-12-30T09:06:00+00:00\", \"Hello Chen, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"us\", \"2027-01-04T09:01:00+00:00\", \"Hello Chen, did my note about the Delivery harness reach you? A plain no is fine.\"]]",
   "d7-1",
   "2027-01-04T09:01:00+00:00",
-  277
+  289
  ],
  [
   "prospect",
@@ -2274,7 +2283,16 @@
   "\"2027-01-05T09:00:00+00:00\"",
   "send p17:1",
   "2027-01-05T09:00:00+00:00",
-  278
+  290
+ ],
+ [
+  "work",
+  "sim/stats",
+  "follow_ups_sent",
+  "[\"p09:1\", \"p13:1\", \"p17:1\"]",
+  "d8-0",
+  "2027-01-05T09:00:00+00:00",
+  263
  ],
  [
   "prospect",
@@ -2283,7 +2301,7 @@
   "2",
   "send p17:1",
   "2027-01-05T09:00:00+00:00",
-  279
+  292
  ],
  [
   "prospect",
@@ -2292,7 +2310,7 @@
   "[[\"us\", \"2026-12-31T09:06:00+00:00\", \"Hello Peter, I write for the developer of the Delivery harness. It gives you: a small service app built from a client interview, and changes to it while it runs. It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. One limit to know: tested only in simulation, never with a paying client. Would a short call help? Reply 'stop' and I will not write again.\"], [\"us\", \"2027-01-05T09:00:00+00:00\", \"Hello Peter, did my note about the Delivery harness reach you? A plain no is fine.\"]]",
   "d8-0",
   "2027-01-05T09:00:00+00:00",
-  280
+  293
  ],
  [
   "prospect",
@@ -2301,7 +2319,16 @@
   "\"2027-01-05T09:00:00+00:00\"",
   "send p19:1",
   "2027-01-05T09:00:00+00:00",
-  281
+  294
+ ],
+ [
+  "work",
+  "sim/stats",
+  "follow_ups_sent",
+  "[\"p09:1\", \"p13:1\", \"p17:1\", \"p19:1\"]",
+  "d8-0",
+  "2027-01-05T09:00:00+00:00",
+  271
  ],
  [
   "prospect",
@@ -2310,7 +2337,7 @@
   "2",
   "send p19:1",
   "2027-01-05T09:00:00+00:00",
-  282
+  296
  ],
  [
   "prospect",
@@ -2319,7 +2346,7 @@
   "[[\"us\", \"2026-12-31T09:06:00+00:00\", \"Hello Fatima, I write for the developer of the Repository readiness check. It gives you: a short report on setup instructions, tests, ci settings and possible secrets in a repository. It reports whether setup instructions, tests and CI settings are present, and names files that may hold secrets. One limit to know: it does not run the code or the tests. Would a short call help? Reply 'stop' and I will not write again.\"], [\"us\", \"2027-01-05T09:00:00+00:00\", \"Hello Fatima, did my note about the Repository readiness check reach you? A plain no is fine.\"]]",
   "d8-0",
   "2027-01-05T09:00:00+00:00",
-  283
+  297
  ],
  [
   "prospect",
@@ -2367,6 +2394,15 @@
   null
  ],
  [
+  "work",
+  "sim/stats",
+  "follow_ups_sent",
+  "[\"p09:1\", \"p13:1\", \"p17:1\", \"p19:1\", \"p22:1\"]",
+  "d9-2",
+  "2027-01-06T09:02:00+00:00",
+  275
+ ],
+ [
   "prospect",
   "sim/p22",
   "unanswered",
@@ -2392,6 +2428,15 @@
   "send p26:1",
   "2027-01-07T09:00:00+00:00",
   null
+ ],
+ [
+  "work",
+  "sim/stats",
+  "follow_ups_sent",
+  "[\"p09:1\", \"p13:1\", \"p17:1\", \"p19:1\", \"p22:1\", \"p26:1\"]",
+  "d10-0",
+  "2027-01-07T09:00:00+00:00",
+  279
  ],
  [
   "prospect",
@@ -2421,6 +2466,15 @@
   null
  ],
  [
+  "work",
+  "sim/stats",
+  "follow_ups_sent",
+  "[\"p09:1\", \"p13:1\", \"p17:1\", \"p19:1\", \"p22:1\", \"p26:1\", \"p30:1\"]",
+  "d10-0",
+  "2027-01-07T09:00:00+00:00",
+  283
+ ],
+ [
   "prospect",
   "sim/p30",
   "unanswered",
@@ -2446,6 +2500,15 @@
   "send p09:2",
   "2027-01-09T09:00:00+00:00",
   null
+ ],
+ [
+  "work",
+  "sim/stats",
+  "follow_ups_sent",
+  "[\"p09:1\", \"p13:1\", \"p17:1\", \"p19:1\", \"p22:1\", \"p26:1\", \"p30:1\", \"p09:2\"]",
+  "d12-0",
+  "2027-01-09T09:00:00+00:00",
+  287
  ],
  [
   "prospect",
@@ -2475,6 +2538,15 @@
   null
  ],
  [
+  "work",
+  "sim/stats",
+  "follow_ups_sent",
+  "[\"p09:1\", \"p13:1\", \"p17:1\", \"p19:1\", \"p22:1\", \"p26:1\", \"p30:1\", \"p09:2\", \"p13:2\"]",
+  "d12-0",
+  "2027-01-09T09:00:00+00:00",
+  291
+ ],
+ [
   "prospect",
   "sim/p13",
   "unanswered",
@@ -2502,6 +2574,15 @@
   null
  ],
  [
+  "work",
+  "sim/stats",
+  "follow_ups_sent",
+  "[\"p09:1\", \"p13:1\", \"p17:1\", \"p19:1\", \"p22:1\", \"p26:1\", \"p30:1\", \"p09:2\", \"p13:2\", \"p17:2\"]",
+  "d12-0",
+  "2027-01-09T09:00:00+00:00",
+  295
+ ],
+ [
   "prospect",
   "sim/p17",
   "unanswered",
@@ -2525,6 +2606,15 @@
   "last_sent_at",
   "\"2027-01-09T09:00:00+00:00\"",
   "send p19:2",
+  "2027-01-09T09:00:00+00:00",
+  null
+ ],
+ [
+  "work",
+  "sim/stats",
+  "follow_ups_sent",
+  "[\"p09:1\", \"p13:1\", \"p17:1\", \"p19:1\", \"p22:1\", \"p26:1\", \"p30:1\", \"p09:2\", \"p13:2\", \"p17:2\", \"p19:2\"]",
+  "d12-0",
   "2027-01-09T09:00:00+00:00",
   null
  ],

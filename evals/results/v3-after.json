@@ -1,0 +1,13 @@
+{
+  "label": "v3-after",
+  "model": false,
+  "k": 3,
+  "results": {
+    "queue-block": "3/3",
+    "queue-block-meridian": "3/3",
+    "queue-block-larkspur": "3/3",
+    "sent-twice": "3/3",
+    "campaign-stall": "3/3",
+    "wrong-price": "3/3"
+  }
+}

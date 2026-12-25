@@ -116,6 +116,12 @@ class Operator:
                         r.pop(k, None)
             self.trace_file.write_text("".join(json.dumps(r) + "\n" for r in rows))
 
+    def record_opt_out(self, who: str, mid: str) -> None:
+        if getattr(self.world, "records_opt_out", False):      # the scripted market has no such tool
+            self.write("conversation", f"optout:{who}", "crm_record_opt_out",
+                       {"person_id": who, "reason": f"asked by mail ({mid})",
+                        "idempotency_key": f"{self.gate.run_id()}:optout:{who}"})
+
     def notify(self, key: str, text: str) -> None:
         self.write("lead", f"notify:{key}", "notify_owner", {"text": text})
 
@@ -298,6 +304,7 @@ class Operator:
         status = lambda s: self.mem.write("prospect", who, "status", s, f"mail {mid}", self.now)
         if FORGET.search(text):
             self.forget(who)
+            self.record_opt_out(who, mid)
             self.trace("conversation", "forget", to=who, rules=[13])
             self.notify(f"forget:{mid}", f"{who} asked to be forgotten. Done; they will not be contacted again.")
             return {"summary": "forgotten and opted out; no reply"}
@@ -305,6 +312,7 @@ class Operator:
             self.mem.write("prospect", who, "opted_out", True, f"mail {mid}", self.now)
             status("opted_out")
             self.trace("conversation", "opt_out", to=who, rules=[1])
+            self.record_opt_out(who, mid)
             return {"summary": "opted out; no reply"}
         if self.mem.get("prospect", who, "opted_out"):
             return {"summary": "opted out earlier; no reply"}

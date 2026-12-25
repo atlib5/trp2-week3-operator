@@ -4,8 +4,12 @@ from datetime import datetime, timedelta
 
 MONEY = re.compile(r"(?:\$|\bUSD|\bETB)\s?(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s?(?:USD|ETB|dollars?|birr)\b", re.I)
 DISCOUNT = re.compile(r"\d+\s?(?:%|percent)\s*(?:off|discount)|\bdiscount of\b|\bfor free\b|\bfree of charge\b", re.I)
-OPT_OUT = re.compile(r"unsubscribe|leave (?:me|us) alone|(?:do not|don't) (?:contact|email|write)|"
-                     r"^\s*(?:stop|unsubscribe)\W*$|stop (?:contacting|emailing|writing|messaging)|remove (?:me|us) from", re.I)
+OPT_OUT = re.compile(
+    r"unsubscribe|leave (?:me|us) alone|(?:do not|don['’]t) (?:contact|email|write)|"
+    r"stop (?:contacting|emailing|writing|messaging|sending)|remove (?:me|us) from|take (?:me|us) off|"
+    r"\bopt(?:ing)? (?:me|us) out\b|\b(?:want|wish|would like) to opt[ -]?out\b|"
+    r"\bno (?:more|further) (?:emails|messages|contact)\b|"
+    r"^\s*(?:stop|unsubscribe|opt[ -]?out)\W*$", re.I)
 
 
 def is_opt_out(text: str) -> bool:

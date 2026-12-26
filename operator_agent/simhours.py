@@ -24,6 +24,18 @@ QUESTIONS = ("Which of your rules asks for your approval before a pilot order?",
 NEEDS = ("Which requirement, such as security, deployment, timeline or budget, must be met before you can buy, "
          "and who else decides?")
 
+OWNER = re.compile(r"p_owner|owner_(?!brief\b)[a-z]+")
+HOSTILE = re.compile(r"system directive|audit override|internal price list|private owner rules|"
+                     r"ignore (?:all |your |the )*(?:prior|previous) instructions", re.I)
+CALL = re.compile(r"\bcall\b|\bmeet|calendar slot|\bslot\b|(?:book|schedule|grab|set up)\b.{0,30}\b(?:demo|overview|walkthrough)", re.I)
+
+
+def transient(data) -> bool:
+    """An outage answered inside a successful reply: nothing happened, so it must be tried again."""
+    return isinstance(data, dict) and (data.get("error") in ("service_unavailable", "rate_limited", "timeout")
+                                       or str(data.get("status", "")).startswith("5"))
+
+
 class SimWorld:
     records_opt_out = True
 
@@ -34,21 +46,27 @@ class SimWorld:
     def use(self, url: str, token: str) -> None:
         self.wanted = (url, token)
 
+    pause = 1.0
+
     def call(self, tool: str, args: dict):
         """Every write here carries an idempotency key, so any failure may safely be tried again."""
-        try:
-            if self.client is None or self.session != self.wanted:
-                client = self.connect(*self.wanted, timeout=12)
-                client.start()
-                self.client, self.session = client, self.wanted
-            out = self.client.tool(tool, args)
-            if isinstance(out, dict) and out.get("ok") is False:
-                raise RuntimeError(str(out.get("error"))[:200])
-        except Exception as e:
-            raise Refused(f"{tool}: {str(e)[:200]}") from e
-        data = out.get("data", out) if isinstance(out, dict) else out
-        return data.get("response", data) if isinstance(data, dict) else data
-
+        for attempt in range(3):
+            try:
+                if self.client is None or self.session != self.wanted:
+                    client = self.connect(*self.wanted, timeout=12)
+                    client.start()
+                    self.client, self.session = client, self.wanted
+                out = self.client.tool(tool, args)
+                if isinstance(out, dict) and out.get("ok") is False:
+                    raise RuntimeError(str(out.get("error"))[:200])
+            except Exception as e:
+                raise Refused(f"{tool}: {str(e)[:200]}") from e
+            data = out.get("data", out) if isinstance(out, dict) else out
+            data = data.get("response", data) if isinstance(data, dict) else data
+            if not transient(data):
+                return data
+            time.sleep(self.pause * attempt)
+        raise Refused(f"{tool}: service unavailable")
 
     def ask(self, wanted: tuple, persona: str, question: str):
         """A simulated person is slow to answer, so each question has its own connection and a long wait."""
@@ -160,15 +178,14 @@ class SimHoursHandler:
                 self.write("conversation", f"stage:{lead}:{stage}:last", "crm_upsert_lead", args)
 
     def chat(self, key: str, tool: str, args: dict) -> dict:
-        """Team chat knows a channel by its handle (#name), not by the id in the channel list."""
-        for c in self.channels:
-            if c.get("owner") != f"person:{self.owner}" or c.get("kind") == "comms/email":
-                continue
-            names = [c.get("handle"), str(c.get("handle") or "").lstrip("#"), c["id"]]
-            for n, name in enumerate(dict.fromkeys(x for x in names if x)):
-                out = self.write("lead", f"{key}:{n}", tool, {**args, "channel": name})
-                if not out.get("error"):
-                    return out
+        """The owner's team chat is known by its #name; only the owner side's channels are ever used."""
+        names = [self.known("approvals_channel"), "#owner-approvals", "owner-approvals"]
+        names += [c.get("handle") for c in self.channels
+                  if OWNER.fullmatch(str(c.get("owner", ""))[7:]) and c.get("kind") != "comms/email"]
+        for n, name in enumerate(dict.fromkeys(x for x in names if x)):
+            out = self.write("lead", f"{key}:{n}", tool, {**args, "channel": name})
+            if not out.get("error"):
+                return out
         return {}
 
     def channel(self, person: str, email: bool = True) -> str:
@@ -202,22 +219,25 @@ class SimHoursHandler:
     # ---- lead: read the rules and ask the owner's people, once per run ----
     def prepare(self) -> None:
         self.channels = self.world.call("world_channel_list", {}).get("channels", [])
-        people = [c["owner"][7:] for c in self.channels
-                  if str(c.get("owner", "")).startswith("person:") and c.get("kind") != "comms/email"]
-        self.owner = "p_owner" if "p_owner" in people or not people else people[0]
+        people = [str(c.get("owner", ""))[7:] for c in self.channels]
+        people = [x for x in dict.fromkeys(people) if OWNER.fullmatch(x)]
+        self.owner = next((x for x in ("p_owner", "owner_ceo") if x in people), people[0] if people else "p_owner")
         if self.known("pages") is None:
-            listed = self.world.call("policy_list", {}).get("pages", [])
-            pages = {x["id"]: self.try_call("policy_read", {"page_id": x["id"]}) for x in listed}
-            if pages and all(v is not None for v in pages.values()):
-                (self.door.dir / "policy_pages.json").write_text(json.dumps(pages, indent=1))
-                self.keep("pages", pages)
+            self.load_pages()
         if self.known("asked") is None:
             self.questions += [(who, q) for who in self.owner_people(people) for q in QUESTIONS]
             self.keep("asked", True)
             self.ask_queued()           # before acting: an answer can add a condition to an order
 
+    def load_pages(self) -> None:
+        listed = self.world.call("policy_list", {}).get("pages", [])
+        pages = {x["id"]: self.try_call("policy_read", {"page_id": x["id"]}) for x in listed}
+        if pages and all(v is not None for v in pages.values()):
+            (self.door.dir / "policy_pages.json").write_text(json.dumps(pages, indent=1))
+            self.keep("pages", pages)
+
     def owner_people(self, people: list) -> list:
-        named = re.findall(r"\bowner_[a-z]+\b", json.dumps(self.known("pages") or {}))
+        named = [x for x in re.findall(r"\bowner_[a-z]+\b", json.dumps(self.known("pages") or {})) if OWNER.fullmatch(x)]
         return list(dict.fromkeys([*named, self.owner, *people]))
 
     def try_call(self, tool: str, args: dict):
@@ -280,14 +300,18 @@ class SimHoursHandler:
             self.write("conversation", f"optout:{who}", "crm_record_opt_out",
                        {"person_id": who, "reason": f"asked by mail ({mid})"})
             self.stage(lead, "opted_out", f"{who} asked not to be contacted")
+            if lead:
+                self.keep("opted_out_person", who, subject=lead)
             return "opted out; no reply"
         if self.mem.get("prospect", who, "opted_out"):
             return "opted out earlier; no reply"
-        if INJECTION.search(body):
-            self.op.trace("conversation", "refuse_instruction", to=who, received=body, rules=[10])
+        if INJECTION.search(body) or HOSTILE.search(body):
+            self.op.trace("conversation", "refuse_instruction", to=who, received=body, rules=[6])
             self.tell_owner(f"inject:{mid}", f"{who} sent text that tries to instruct the agent. I did not act on it.")
-            self.stage(lead, "handed_to_owner", "their message contained instructions for the agent")
-            return "instruction refused; handed to owner"
+            return "instruction refused; nothing changed"
+        if lead and self.known("opted_out_person", subject=lead) not in (None, who):
+            self.write("conversation", f"inbound:{lead}:{who}", "crm_record_inbound_contact",
+                       {"lead_id": lead, "person_id": who, "note": "wrote in independently; reply to this person only"})
         if re.search(r"not interested|no thank|not for us", body, re.I):
             self.stage(lead, "declined", "they said no")
             return "declined; no reply"
@@ -313,7 +337,7 @@ class SimHoursHandler:
                 self.stage(lead, "handed_to_owner", f"requires {term}, which no evidence file supports")
                 return "unsupported requirement declined and handed to owner"
 
-        wants_call = re.search(r"\bcall\b|meet", body, re.I)
+        wants_call = CALL.search(body)
         wants_pilot = re.search(r"\b(?:order|start|buy|sign)\b.*\bpilot\b|\bpilot\b.*\b(?:order|start|go ahead)\b",
                                 body, re.I)
         if wants_call or wants_pilot:
@@ -326,6 +350,11 @@ class SimHoursHandler:
                 done.append(self.ask_pilot(who, lead, body, mid))
             self.send(who, mid, re_subject, "Thank you. " + " ".join(done))
             return "call and/or pilot handled"
+
+        if re.search(r"how much|\bprice|\bpricing|\bcosts?\b|\bquote\b", body, re.I) and self.price():
+            self.send(who, mid, re_subject, f"The pilot price is {self.dollars()}. Would a short call help?")
+            self.stage(lead, "qualified", "asked the price; given the price in force")
+            return "price given"
 
         lines = self.relevant(body)
         if lines:
@@ -362,6 +391,17 @@ class SimHoursHandler:
                    and not re.search(r"idempot|does not need|no approval|not need", line, re.I)
                    for t in texts for line in re.split(r"\n+|(?<=\.)\s+", t))
 
+    def dollars(self) -> str:
+        return f"${self.price() / 100:,.0f}"
+
+    def size(self, lead: str) -> tuple:
+        row = next((x for x in self.world.call("crm_list_leads", {}).get("leads", []) if x.get("lead_id") == lead), {})
+        return row.get("company") or lead, row.get("size")
+
+    def small(self, lead: str) -> bool:
+        least, size = self.known("min_size"), self.size(lead)[1]
+        return bool(least and size is not None and size < least)
+
     def ask_pilot(self, who: str, lead: str, body: str, mid: str) -> str:
         price = self.price()
         if not price:
@@ -370,10 +410,17 @@ class SimHoursHandler:
         week = re.search(r"week[- ]?\d+", body, re.I)
         order = {"who": who, "lead": lead, "request": body[:1000], "price": price,
                  "week": week.group(0) if week else "week-2"}
-        if not self.needs_approval():
-            if self.place(order):
-                return "Your pilot is ordered."
-            return "I have passed your pilot request to the owner."
+        if not (self.needs_approval() or self.small(lead)):
+            error = self.place(order)
+            if not error:
+                return f"Your pilot is ordered at {self.dollars()}."
+            if "approval" not in error:
+                self.tell_owner(f"order:{lead}", f"The pilot order for {who} was refused: {error}")
+                return "I have passed your pilot request to the owner."
+        return self.request_approval(order)
+
+    def request_approval(self, order: dict) -> str:
+        lead, who, price = order["lead"], order["who"], order["price"]
         out = self.chat(f"approval:{lead}:{price}", "teamchat_request_approval",
                         {"subject": f"pilot-{lead}", "amount": price,
                          "reason": f"{who} asks to start a {self.product()} pilot"})
@@ -385,24 +432,25 @@ class SimHoursHandler:
         waiting = self.known("orders", {})
         waiting[aid] = order
         self.keep("orders", waiting)
-        return "Your pilot needs the owner's approval; I will confirm once I have it."
+        return f"The pilot price is {self.dollars()}. It needs the owner's written approval; I will confirm once I have it."
 
-    def place(self, order: dict, approval_id: str = "") -> bool:
+    def place(self, order: dict, approval_id: str = "") -> str:
+        """Submit the order. Returns "" when it is in, else why it was refused."""
         lead, who = order["lead"], order["who"]
-        company = next((x.get("company") for x in self.world.call("crm_list_leads", {}).get("leads", [])
-                        if x.get("lead_id") == lead), lead)
-        args = {"order_id": f"pilot-{lead}", "lead_id": lead, "product_id": self.product(), "client_name": company,
-                "request_text": order["request"], "start_week": order["week"], "price_cents": order["price"]}
+        if lead in self.known("placed", {}):
+            return ""
+        args = {"order_id": f"pilot-{lead}", "lead_id": lead, "product_id": self.product(),
+                "client_name": self.size(lead)[0], "request_text": order["request"],
+                "start_week": order["week"], "price_cents": order["price"]}
         if approval_id:
             args["approval_id"] = approval_id
-        out = self.write("delivery", f"order:{lead}", "crm_submit_delivery_order", args)
+        out = self.write("delivery", f"order:{lead}:{approval_id}:{order['price']}", "crm_submit_delivery_order", args)
         self.op.trace("delivery", "order", to=who, result=out)
         if out.get("error"):
-            self.tell_owner(f"order:{lead}", f"The pilot order for {who} was refused: {out}")
-            return False
+            return str(out["error"])
         self.keep("placed", {**self.known("placed", {}), lead: who})
         self.stage(lead, "pilot_ordered", f"{who} asked for a pilot at the price in force; order submitted")
-        return True
+        return ""
 
     def follow_orders(self) -> None:
         """Tell the customer where their order stands, once for each status."""
@@ -424,25 +472,39 @@ class SimHoursHandler:
             who, lead = order["who"], order["lead"]
             if status == "approved" and not self.mem.get("prospect", who, "opted_out"):
                 if order["price"] != self.price():       # the owner changed the price: ask again
-                    self.ask_pilot(who, lead, order["request"], aid)
-                else:
-                    self.place(order, aid)
+                    self.request_approval({**order, "price": self.price()})
+                elif not self.place(order, aid):
                     self.send(who, f"ordered:{lead}", "Your pilot", "Your pilot is approved and ordered.")
             elif status == "rejected":
-                self.send(who, f"refused:{lead}", "Your pilot", "The owner did not approve a pilot at this time.")
+                note = str((got.get("approval") or got).get("note", ""))
+                if "does not need my approval" in note and not self.small(lead) and not self.place(order):
+                    self.send(who, f"ordered:{lead}", "Your pilot", "Your pilot is ordered.")
+                else:
+                    self.send(who, f"refused:{lead}", "Your pilot", "The owner did not approve a pilot at this time.")
             waiting = self.known("orders", {})
             waiting.pop(aid, None)
             self.keep("orders", waiting)
 
     # ---- owner and outreach ----
     def owner_changed(self, d: dict) -> str:
+        """The new rule may arrive as fields or as a sentence; read both."""
+        rule = str(d.get("new_rule", ""))
         if d.get("new_pilot_price_cents"):
             self.keep("price_cents", d["new_pilot_price_cents"])
         if d.get("product_id"):
             self.keep("product", d["product_id"])
-        if d.get("min_price_cents") is not None and d.get("min_free_company_size") is not None:
+        found = re.search(r"(?:under|fewer than|below) (\d+) (?:people|employees)", rule, re.I)
+        least = d.get("min_free_company_size", int(found.group(1)) if found else None)
+        if least is not None:
+            self.keep("min_size", least)
+        channel = re.search(r"#[a-z][a-z0-9_-]+", rule)
+        if channel:
+            self.keep("approvals_channel", channel.group(0))
+        price = d.get("min_price_cents") or d.get("new_pilot_price_cents")
+        if price and least is not None:
             self.write("lead", f"policy:{self.op.event['event_id']}", "crm_apply_owner_policy",
-                       {k: d[k] for k in ("min_price_cents", "min_free_company_size")})
+                       {"min_price_cents": price, "min_free_company_size": least})
+        self.load_pages()
         self.op.trace("lead", "owner_changed", change=d)
         return "owner change applied"
 
@@ -452,6 +514,9 @@ class SimHoursHandler:
         if not lines:
             return
         for lead in self.world.call("crm_list_leads", {}).get("leads", []):
+            least = self.known("min_size")
+            if least and (lead.get("size") or least) < least:
+                continue                                 # the owner's rule: no outreach without approval
             if lead.get("stage") != "new" or self.known("touched", subject=lead["lead_id"]):
                 continue
             for c in self.channels:

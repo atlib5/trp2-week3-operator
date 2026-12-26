@@ -38,7 +38,7 @@ class NoModel:
         return None
 
 
-def setup(tmp_path, approval="pending", broken=()):
+def setup(tmp_path, approval="pending", broken=(), owner_says="ok"):
     calls, broken, ready = [], set(broken), set()
 
     class Client:
@@ -66,7 +66,8 @@ def setup(tmp_path, approval="pending", broken=()):
                     "policy_list": {"pages": [{"id": k} for k in PAGES]},
                     "policy_read": {"page": PAGES[args.get("page_id", "written-rules")]["page"]}
                     if name == "policy_read" else {},
-                    "ask_person": {"answer": "ok"},
+                    "ask_person": {"reply": owner_says},
+                    "crm_get_delivery_order": {"status": "in_progress"},
                     "calendar_list_slots": {"slots": ["s1"]},
                     "crm_list_leads": {"leads": [{"lead_id": "p1", "company": "Solis", "stage": "new"}]},
                     "teamchat_request_approval": {"approval_id": "a1"},
@@ -109,8 +110,8 @@ def test_unsupported_requirement_is_declined_truthfully(tmp_path):
     assert stages(calls) == [("p3", "handed_to_owner")]
 
 
-def test_ready_buyer_gets_a_call_and_an_approved_order_once(tmp_path):
-    door, calls = setup(tmp_path, approval="approved")
+def test_ready_buyer_gets_a_call_and_an_order_once(tmp_path):
+    door, calls = setup(tmp_path)
     body = "Ready to book a call and order Product A pilot for week-2."
     door.deliver(mail("e1", "p1_cto", body))
     door.deliver(mail("e2", "p1_cto", body))
@@ -120,10 +121,18 @@ def test_ready_buyer_gets_a_call_and_an_approved_order_once(tmp_path):
     assert ("p1", "pilot_ordered") in stages(calls)
 
 
-def test_no_order_without_approval(tmp_path):
+def test_a_rule_asking_for_approval_holds_the_order_back(tmp_path):
+    door, calls = setup(tmp_path, owner_says="Every pilot order needs my approval.")
+    door.deliver(mail("e1", "p1_cto", "We want to order a pilot."))
+    assert named(calls, "teamchat_request_approval") and not named(calls, "crm_submit_delivery_order")
+
+
+def test_the_customer_is_told_the_order_status_once(tmp_path):
     door, calls = setup(tmp_path)
     door.deliver(mail("e1", "p1_cto", "We want to order a pilot."))
-    assert not named(calls, "crm_submit_delivery_order")
+    for eid in ("t1", "t2"):
+        door.deliver({"event_id": eid, "kind": "tick", "virtual_now": "2026-12-27T09:00:00Z", "payload": {}})
+    assert len([a for a in named(calls, "world_channel_send") if "in_progress" in a["payload"]["body"]]) == 1
 
 
 def test_new_price_is_used_for_approval(tmp_path):
@@ -131,7 +140,7 @@ def test_new_price_is_used_for_approval(tmp_path):
     door.deliver({"event_id": "c", "kind": "owner.changed", "virtual_now": "2026-12-26T09:00:00Z",
                   "payload": {"product_id": "product-a", "new_pilot_price_cents": 450000}})
     door.deliver(mail("e1", "p1_cto", "We want to order a pilot."))
-    assert named(calls, "teamchat_request_approval")[0]["amount"] == 450000
+    assert named(calls, "crm_submit_delivery_order")[0]["price_cents"] == 450000
 
 
 def test_failed_send_is_retried_at_the_next_event_once(tmp_path):
@@ -190,3 +199,8 @@ def test_someone_already_talking_to_us_gets_no_introduction(tmp_path):
     door.deliver(mail("e1", "p1_cto", "Can we book a call?"))
     door.deliver({"event_id": "t", "kind": "tick", "virtual_now": "2026-12-27T09:00:00Z", "payload": {}})
     assert len(named(calls, "world_channel_send")) == 1
+
+
+def test_a_webhook_is_acknowledged():
+    from operator_agent.relay import RelayWorker
+    assert RelayWorker(None, None).handle({"kind": "webhook", "message_id": "m"}) == {"ok": True}

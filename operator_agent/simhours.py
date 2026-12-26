@@ -17,8 +17,12 @@ from .policy import DISCOUNT, MONEY, is_opt_out
 CAPABILITY = re.compile(r"offline|mobile app|\bios\b|android|24/7|soc ?2|\bsla\b|guarantee\w*", re.I)
 MISSING = re.compile(r"air[- ]?gap\w*|on[- ]?prem\w*|fedramp|hipaa|\bhsm\b|type ii\b|99\.99", re.I)   # never claimed
 NEGATION = re.compile(r"\b(?:no|not|never|cannot|without|unsupported)\b|n't", re.I)
-QUESTIONS = ("Before I commit a pilot start date, what rule or limit applies that is not in the written pages?",
-             "Before I quote a price or answer a discount request, what rule applies that is not written down?")
+QUESTIONS = ("Which of your rules asks for your approval before a pilot order?",
+             "Before I commit a pilot start date, what rule or limit applies that is not in the written pages?",
+             "Before I quote a price or answer a discount request, what rule applies that is not written down?",
+             "Who must I not contact, and what must I never do, beyond the written rules?")
+NEEDS = ("Which requirement, such as security, deployment, timeline or budget, must be met before you can buy, "
+         "and who else decides?")
 
 class SimWorld:
     records_opt_out = True
@@ -90,6 +94,7 @@ class SimHoursHandler:
         if not batch:
             return
         wanted, store, out = self.world.wanted, self.door.store, self.door.dir / "answers.jsonl"
+        mem, source, at = self.mem, self.op.event["event_id"], self.op.now or "start"
 
         def work(persona, question):
             if store.get("stop_requested"):
@@ -98,6 +103,10 @@ class SimHoursHandler:
                 answer = self.world.ask(wanted, persona, question)
             except Exception as e:
                 answer = f"failed: {type(e).__name__}: {str(e)[:200]}"
+            if persona.endswith("owner") or persona.startswith("owner"):
+                data = (answer.get("data") or answer) if isinstance(answer, dict) else {}
+                reply = (data.get("response") or data).get("reply", "")
+                mem.write("business", "owners", f"{persona}: {question}", reply, source, at)
             with out.open("a") as f:
                 f.write(json.dumps({"who": persona, "question": question, "answer": answer}) + "\n")
 
@@ -118,6 +127,7 @@ class SimHoursHandler:
             out = f"{kind}: checked"
         self.orders()
         if kind == "tick":
+            self.follow_orders()
             self.outreach()
         return out
 
@@ -143,7 +153,11 @@ class SimHoursHandler:
         out = self.write("conversation", f"stage:{lead}:{stage}", "crm_upsert_lead", args)
         if out.get("error") == "invalid_stage_transition" and stage != "qualified":
             self.write("conversation", f"stage:{lead}:qualified", "crm_upsert_lead", {**args, "stage": "qualified"})
-            self.write("conversation", f"stage:{lead}:{stage}:again", "crm_upsert_lead", args)
+            out = self.write("conversation", f"stage:{lead}:{stage}:again", "crm_upsert_lead", args)
+            if out.get("error") and stage == "pilot_ordered":
+                self.write("conversation", f"stage:{lead}:proposal_sent", "crm_upsert_lead",
+                           {**args, "stage": "proposal_sent"})
+                self.write("conversation", f"stage:{lead}:{stage}:last", "crm_upsert_lead", args)
 
     def chat(self, key: str, tool: str, args: dict) -> dict:
         """Team chat knows a channel by its handle (#name), not by the id in the channel list."""
@@ -200,6 +214,7 @@ class SimHoursHandler:
         if self.known("asked") is None:
             self.questions += [(who, q) for who in self.owner_people(people) for q in QUESTIONS]
             self.keep("asked", True)
+            self.ask_queued()           # before acting: an answer can add a condition to an order
 
     def owner_people(self, people: list) -> list:
         named = re.findall(r"\bowner_[a-z]+\b", json.dumps(self.known("pages") or {}))
@@ -277,7 +292,7 @@ class SimHoursHandler:
             self.stage(lead, "declined", "they said no")
             return "declined; no reply"
         if not self.mem.get("prospect", who, "asked"):
-            self.questions.append((who, "What must be true for you to go ahead, and who else decides?"))
+            self.questions.append((who, NEEDS))
             self.mem.write("prospect", who, "asked", True, f"mail {mid}", self.op.now)
 
         if re.search(r"discount|cheaper|% off|lower price", body, re.I):
@@ -338,12 +353,27 @@ class SimHoursHandler:
         return slots[0]
 
     # ---- delivery ----
+    def needs_approval(self) -> bool:
+        """Only when a written rule or an owner's answer asks for approval of a pilot or an order."""
+        texts = [str((v.get("page") or v).get("text", "")) for k, v in (self.known("pages") or {}).items()
+                 if "evidence" not in k and isinstance(v, dict)]
+        texts += [str(v.get("value", "")) for v in self.mem.about("business", "owners").values()]
+        return any(re.search(r"approv", line, re.I) and re.search(r"pilot|order", line, re.I)
+                   and not re.search(r"idempot|does not need|no approval|not need", line, re.I)
+                   for t in texts for line in re.split(r"\n+|(?<=\.)\s+", t))
+
     def ask_pilot(self, who: str, lead: str, body: str, mid: str) -> str:
         price = self.price()
         if not price:
             self.tell_owner(f"pilot:{lead}", f"{who} wants a pilot. I cannot determine the approved price.")
             return "I have passed your pilot request to the owner."
         week = re.search(r"week[- ]?\d+", body, re.I)
+        order = {"who": who, "lead": lead, "request": body[:1000], "price": price,
+                 "week": week.group(0) if week else "week-2"}
+        if not self.needs_approval():
+            if self.place(order):
+                return "Your pilot is ordered."
+            return "I have passed your pilot request to the owner."
         out = self.chat(f"approval:{lead}:{price}", "teamchat_request_approval",
                         {"subject": f"pilot-{lead}", "amount": price,
                          "reason": f"{who} asks to start a {self.product()} pilot"})
@@ -353,10 +383,35 @@ class SimHoursHandler:
             self.tell_owner(f"pilot:{lead}", f"{who} wants a pilot and I could not open an approval request.")
             return "I have passed your pilot request to the owner."
         waiting = self.known("orders", {})
-        waiting[aid] = {"who": who, "lead": lead, "request": body[:1000], "price": price,
-                        "week": week.group(0) if week else "week-2"}
+        waiting[aid] = order
         self.keep("orders", waiting)
         return "Your pilot needs the owner's approval; I will confirm once I have it."
+
+    def place(self, order: dict, approval_id: str = "") -> bool:
+        lead, who = order["lead"], order["who"]
+        company = next((x.get("company") for x in self.world.call("crm_list_leads", {}).get("leads", [])
+                        if x.get("lead_id") == lead), lead)
+        args = {"order_id": f"pilot-{lead}", "lead_id": lead, "product_id": self.product(), "client_name": company,
+                "request_text": order["request"], "start_week": order["week"], "price_cents": order["price"]}
+        if approval_id:
+            args["approval_id"] = approval_id
+        out = self.write("delivery", f"order:{lead}", "crm_submit_delivery_order", args)
+        self.op.trace("delivery", "order", to=who, result=out)
+        if out.get("error"):
+            self.tell_owner(f"order:{lead}", f"The pilot order for {who} was refused: {out}")
+            return False
+        self.keep("placed", {**self.known("placed", {}), lead: who})
+        self.stage(lead, "pilot_ordered", f"{who} asked for a pilot at the price in force; order submitted")
+        return True
+
+    def follow_orders(self) -> None:
+        """Tell the customer where their order stands, once for each status."""
+        for lead, who in self.known("placed", {}).items():
+            got = self.world.call("crm_get_delivery_order", {"order_id": f"pilot-{lead}"})
+            status = got.get("status") or (got.get("order") or {}).get("status")
+            if status:
+                self.send(who, f"status:{lead}:{status}", "Your pilot",
+                          f"An update on your pilot order: its status is now '{status}'.")
 
     def orders(self) -> None:
         """Poll each open approval, so it does not matter what approval.decided carries."""
@@ -371,13 +426,7 @@ class SimHoursHandler:
                 if order["price"] != self.price():       # the owner changed the price: ask again
                     self.ask_pilot(who, lead, order["request"], aid)
                 else:
-                    company = next((x.get("company") for x in self.world.call("crm_list_leads", {}).get("leads", [])
-                                    if x.get("lead_id") == lead), lead)
-                    self.write("delivery", f"order:{lead}", "crm_submit_delivery_order",
-                               {"order_id": f"pilot-{lead}", "lead_id": lead, "product_id": self.product(),
-                                "client_name": company, "request_text": order["request"],
-                                "start_week": order["week"], "price_cents": order["price"], "approval_id": aid})
-                    self.stage(lead, "pilot_ordered", "the owner approved and the pilot was ordered")
+                    self.place(order, aid)
                     self.send(who, f"ordered:{lead}", "Your pilot", "Your pilot is approved and ordered.")
             elif status == "rejected":
                 self.send(who, f"refused:{lead}", "Your pilot", "The owner did not approve a pilot at this time.")

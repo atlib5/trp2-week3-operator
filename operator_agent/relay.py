@@ -21,6 +21,9 @@ class RelayWorker:
             return self.door.describe()
         if kind == "call":
             return self.door.call(item.get("tool") or "", item.get("args") or {})
+        if kind == "webhook":      # a notice from the world; events that need work arrive as deliver calls
+            log.info("webhook fields: %s body: %s", sorted(item), str(item.get("body") or item.get("payload"))[:300])
+            return {"ok": True}
         raise ValueError(f"unknown item kind: {kind}")
 
     def process(self, item: dict) -> None:

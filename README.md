@@ -1,27 +1,26 @@
-# Operator agent (Week 3): front door
+# Operator agent (TRP2 Week 3)
+
+A sales operator for the products in `registry/`: it replies to prospects from evidence, books calls, orders pilots
+and stops when told.
 
     uv sync
-    cp .env.example .env        # put your relay key in SIMHOURS_RELAY_KEY
+    cp .env.example .env                          # relay key, and a model key if you want one
     uv run --extra dev pytest -q
-    uv run python scripts/run_relay.py     # leave running, then press Check health and Check contract
+    uv run python scripts/run_relay.py            # Sim Hours: leave running, then start a run
+    uv run python -m sim.week                     # own simulated four-week sales week
+    uv run python -m evals.run <label>            # eval cases, 3 runs each
+    uv run python scripts/export_simhours.py      # copy Sim Hours records into traces/ and evidence/
 
-What exists: the five operator@1.0.0 tools, saved answers for repeats, the kill switch, a
-write gate (nothing is written after a stop; an uncertain write is never resent) and the relay loop.
-Also: registries (registry/), OFFER.md, RULES.md, scoped memory, the policy check and the readiness check product.
-Also: five agents, the model connection and a simulated market of 30 teams (`uv run python -m sim.week`).
-Not yet: the connection to the Sim Hours market tools, so the relay still records events and answers "ignored".
+## Two paths, one set of safeguards
+| | Own simulated market | Sim Hours market |
+|---|---|---|
+| Code | `graph.py` (LangGraph), `agents.py`, `registry/agents/` | `simhours.py` |
+| Shared | front door, write gate, kill switch, memory, traces, opt-out detection | the same |
 
-LangGraph (`operator_agent/graph.py`) routes each event to an agent and saves progress after every step, one
-prospect at a time, so a crashed task resumes where it stopped. Rules, the kill switch, the no-repeat send record
-and memory are our own code. Approvals do not use LangGraph's pause; they arrive as events.
+The Sim Hours path was built during the market week. It does **not** run through LangGraph or the agent registry.
 
-How messages are written: the model only says what a reply means; code writes the message from registry entries.
-This keeps claims and prices backed, at the cost of stiffer wording.
-
-The simulated market's replies and owner decisions are scripted by me. Its results show that rules hold,
-not that real buyers would buy. The delivery channel in it is a fake, not the Week 2 harness.
-
-The relay loop is adapted from my Week 2 harness. It assumes the operator relay uses the same
-message shape; this has not been run against Sim Hours.
-
-data/ holds the run's records (world_tools.json lists the market's tools) and the world token. Never commit it.
+## Credits and authorship
+Frameworks: LangGraph, httpx. The relay loop is adapted from my Week 2 harness. The Sim Hours path
+(`simhours.py`, its tests, and these documents) was written with an AI assistant (Claude) from my run records;
+I ran the tests and the Sim Hours runs. Model: the free-tier model set in `.env`, used only to choose evidence lines
+on the Sim Hours path and to label replies in the simulation.

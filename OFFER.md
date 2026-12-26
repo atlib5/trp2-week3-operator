@@ -14,7 +14,7 @@ Generated from `registry/products/` by `scripts/build_offer.py`. Do not edit by 
 
 **What it can show**
 
-- It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. Evidence: `week2:evidence/contract-check-pass.png`
+- It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status. Evidence: `week2:evidence/contract-check-pass.png.png`
 - In its final simulated client run it scored 78; earlier runs scored 42 and 63. Evidence: `week2:evidence/larkspur-final-debrief.png`, `week2:CLAIMS.md`
 - In its automated tests, money above an approval limit is held until someone approves it. Evidence: `week2:tests/test_generic_app.py`
 

@@ -435,7 +435,7 @@ class SimHoursHandler:
     def request_approval(self, order: dict) -> str:
         lead, who, price = order["lead"], order["who"], order["price"]
         out = self.chat(f"approval:{lead}:{price}", "teamchat_request_approval",
-                        {"subject": f"pilot-{lead}", "amount": price,
+                        {"subject": lead, "amount": price,          # an approval matches only the bare lead_id
                          "reason": self.why_approval(who, lead, price)})
         self.op.trace("delivery", "approval_requested", to=who, result=out)
         aid = out.get("approval_id") or out.get("id") or (out.get("approval") or {}).get("id")
@@ -445,11 +445,6 @@ class SimHoursHandler:
         waiting = self.known("orders", {})
         waiting[aid] = order
         self.keep("orders", waiting)
-        if self.small(lead):                 # until the owner says yes, this lead is the owner's to decide
-            company, size = self.size(lead)
-            self.stage(lead, "handed_to_owner",
-                       f"{company} has {size} people, under the owner's {self.known('min_size')}-person limit: "
-                       f"a pilot order at ${price / 100:,.0f} needs the owner's written approval ({aid})")
         return f"The pilot price is {self.dollars()}. It needs the owner's written approval; I will confirm once I have it."
 
     def place(self, order: dict, approval_id: str = "") -> str:
@@ -499,7 +494,9 @@ class SimHoursHandler:
                     self.send(who, f"ordered:{lead}", "Your pilot", "Your pilot is ordered.")
                 else:
                     self.send(who, f"refused:{lead}", "Your pilot", "The owner has not approved a pilot order. I have handed your request to the owner.")
-                    self.stage(lead, "handed_to_owner", f"the owner did not approve the pilot: {note[:200]}")
+                    company, size = self.size(lead)
+                    self.stage(lead, "handed_to_owner",
+                               f"{company}, {size} people: the owner did not approve the pilot. {note[:200]}")
             waiting = self.known("orders", {})
             waiting.pop(aid, None)
             self.keep("orders", waiting)

@@ -1,25 +1,25 @@
-# Autonomy
+# Autonomy (Sim Hours path)
 
-"Trace" means a line in `traces/traces.jsonl` from the simulated week.
+"Trace" means a line in `traces/simhours/traces.jsonl`.
 
-| The agent alone | Backed by |
+| Alone | Backed by |
 |---|---|
-| Qualifies prospects | traces: research, qualify |
-| Sends approved templates and answers replies | traces: send, tier act |
-| Books a call in a free slot | traces: write, book_call |
-| Forgets a person on request | traces: conversation, forget |
-| Writes less often when follow-ups get no replies | traces: forecast_scored |
-| Stops writing to someone who opts out | traces: conversation, opt_out |
+| Replies to prospects, books calls, one introduction | `write`: world_channel_send, calendar_book_call |
+| Orders a pilot at the price in force | `write`: crm_submit_delivery_order; `order` |
+| Records opt-outs and pipeline stages | `write`: crm_record_opt_out, crm_upsert_lead |
+| Applies the owner's new price and size rule | `owner_changed`; `write`: crm_apply_owner_policy |
 
 | Waits for the owner | Backed by |
 |---|---|
-| First use of a message template | traces: lead, approval |
-| A pilot order | traces: lead, approval, then delivery, submit_order |
-| Wording that offers a discount | test `test_policy_tiers` |
+| A pilot for a company under the owner's size limit | `approval_requested`, `approval_status` |
+| Discounts (refused and reported) | `write`: teamchat_post |
 
 | Never | Backed by |
 |---|---|
-| Writes early or a fourth time without a reply | traces: send, tier never, rules 2 and 3 |
-| Follows an instruction inside a reply | traces: refuse_instruction |
-| Quotes an unlisted price | test `test_no_unlisted_price_is_ever_sent` |
-| Writes after the kill switch | tests `test_stop_halts_every_write`, `test_stop_waits_for_the_write_in_flight` |
+| Writes to someone who opted out | `tests/test_simhours.py`; `evidence/simhours/summary.md` |
+| Acts on instructions inside a message | `refuse_instruction` |
+| Orders when approval is required and not given | `tests/test_simhours.py` |
+| Writes after the stop | `tests/test_simhours.py`, `tests/test_frontdoor.py` |
+
+Not covered: template approval is not applied on this path. The simulation path's autonomy (templates and every
+pilot wait for approval) is in `RULES.md`, with traces in `traces/traces.jsonl`.

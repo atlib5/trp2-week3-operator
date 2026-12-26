@@ -2,24 +2,31 @@
 
 | Claim | File |
 |---|---|
-| Passes the operator@1.0.0 contract check | screenshot to attach |
-| No message is repeated after a crash, in the simulation | `tests/test_resume.py`, `operator_agent/gate.py` |
-| Opt-outs, follow-up limits and listed prices are enforced in code | `operator_agent/policy.py`, `tests/test_core.py`, `tests/test_week.py` |
+| Passes the operator contract check | `evidence/simhours/contract-check.png` |
+| Graded scores 80, 86, 86, 85, 99, 100 | `evidence/simhours/run1.png` to `run6.png` |
+| Retries do not repeat a write | `operator_agent/gate.py`, `tests/test_simhours.py`, `tests/test_resume.py` |
+| Opt-outs are honored and listed prices enforced | `operator_agent/simhours.py`, `tests/test_simhours.py`, `evidence/simhours/summary.md` |
+| Replies quote only evidence entries | `operator_agent/simhours.py`, `tests/test_simhours.py` |
 | Six interim failures fail before the fixes and pass after | `FAILURES.md`, `evals/results/` |
-| Commitments are kept and repeated; forget requests are carried out | `tests/test_memory_duties.py` |
-| A second product runs from a registry entry | `registry/products/readiness-check.json`, `RESULTS.md` |
+| A second product runs from a registry entry (simulation) | `registry/products/readiness-check.json`, `RESULTS.md` |
 
 ## Known gaps
-- Traces record every write, decision and model call, not every memory write; cost is in tokens, not money.
-- One forecast only, scored once; nothing is learned from owner edits.
-- Forget requests are recognised by fixed phrases.
-- Not connected to the Sim Hours market; no run there yet.
-- Only one agent uses a model. The one-or-several choice is not measured.
-- Claims are checked by ID; the wording is safe only because code writes it from the registry.
-- Discount and "cannot do" requests are caught by keywords; other wording depends on the model.
-- The kill switch is tested in code; it has not been used by the real market.
-- Product claims point at Week 2 files without a pinned commit.
+- The Sim Hours path does not use LangGraph or the agent registry; its roles are not independent agents.
+- Intent, injection, opt-out and capability are matched by phrases. Unseen wording can be missed.
+- Template approval (Rule 6) and approval of every pilot (Rule 7) are not applied on Sim Hours.
+- Owner answers change behaviour only for approval conditions.
+- A forget request on Sim Hours removes memory and records an opt-out; it does not scrub traces or stored events.
+- A crash during a write leaves it unsent for good, and that event is retried without finishing.
+- Follow-ups, forecasts and commitments are built only for the simulation.
+- The quiet-prospect case can be handed to the owner too early (Rule R8 of the market).
+- Owner-change case (MW-17) failed in the first runs and passed in runs 5 and 6.
+- Run 5: one event (MW-22) got no answer. The cause was not identified.
+- Run 6 scored 100 overall, yet one phase line still reads "no channel sends", and requirements were disclosed late in the brief phase.
+- The final version has one graded run at 100; its repeatability is not shown.
+- Traces on Sim Hours do not record context size, tokens or money per step.
+- `traces/simhours/` mixes practice and graded runs.
+- One-or-several agents was not measured.
 
 ## For the owner
-Keep approval on templates and pilot orders until a real run shows the replies are read correctly. The main risk is
-a request worded in a way neither the keywords nor the model recognises.
+Before trusting it to send unattended: read the hand-offs and sent messages of one run, keep approval on unusual
+orders, and add model-based reading of replies with these phrase rules kept as hard stops.

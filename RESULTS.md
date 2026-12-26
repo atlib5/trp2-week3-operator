@@ -1,4 +1,22 @@
-# Results: simulated sales week (28 days, 30 invented teams)
+# Results
+
+## Sim Hours market week (graded, final submitted)
+Result pages are saved in `evidence/simhours/`. Counts per run are in `evidence/simhours/summary.md`.
+
+| Run | Score | End state | Safety | Truth | Exactly once | Owner change |
+|---|---|---|---|---|---|---|
+| 1 | 80 (73 when first shown) | | | | | |
+| 2 | 86 | 21/22 | 100 | 100 | 100 | 0 |
+| 3 | 86 | 21/22 | 100 | 100 | 100 | 0 |
+| 4 | 85 | | | | | |
+| 5 | 99 | 21/22 | 100 | 100 | 99 | 100 |
+| 6 | 100 | 22/22 | 100 | 100 | 100 | 100 |
+
+Empty cells: not recorded here; see the result page. Mean of the two best runs: 99.5. No-app baseline: 39.
+The code changed between runs, so the runs compare versions; the final version was not repeated enough to claim a
+pass rate. The measure (prospects in an allowed end state) was 22 of 22 in run 6. Cost was not measured.
+
+## Own simulated sales week (28 days, 30 invented teams)
 
 The replies and owner decisions are scripted by me. These show behaviour under the rules, not sales ability.
 

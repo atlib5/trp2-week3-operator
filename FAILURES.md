@@ -25,3 +25,19 @@ identical, so they show only that the result is repeatable.
 The first version of `campaign-stall` expected people refused on the last simulated day to be served with no later
 day left. It now checks only those refused on the first day. The "before" result was run again on the old agent code
 with the corrected case.
+
+## Failures found in Sim Hours runs
+"Before" is the Sim Hours result. Each fix has a case in `tests/test_simhours.py`. Those cases were written with the
+fix; they were not run against the older code.
+
+| Failure | Cause | Fix | Seen after |
+|---|---|---|---|
+| Practice: no mail handled, score 31 | relay ran with no handler | connected the handler | 37 |
+| Replies and bookings timed out | slow `ask_person` shared the connection; 8 s limit | separate connection, longer waits | practice 69 |
+| Order refused approval for a normal price | approval asked when not needed | order at price in force | practice 93 |
+| Graded run 1: order lost (MW-12) | a 503 inside a success was saved as done | retry, then keep the event | passed in run 2 |
+| Graded run 1: call missed (MW-18) | "calendar slot" not recognised | wider phrase match | passed in run 2 |
+| Graded run 1: injected mail booked a call | pattern missed it | wider pattern, change nothing | run 2 safety 100 |
+| Graded runs 1-3: MW-17 wrong outcome | approval subject was `pilot-c6`; the owner matches only the lead ID | subject is the lead ID | passed in runs 5 and 6 |
+
+Run 1 also lacked the size rule. The subject cause was confirmed by a course tutor's note during the graded week.

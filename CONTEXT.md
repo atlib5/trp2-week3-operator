@@ -1,28 +1,35 @@
 # Context
 
-Only the conversation agent calls the model. The other agents are code and read exactly the values they need.
+## Sim Hours path
+One model call exists: choosing evidence lines for a question that no rule handles.
 
-## Conversation agent, one call per reply
 | Goes in | Source | Size |
 |---|---|---|
-| Open commitments to this prospect (first, so the size cut cannot drop them) | memory, work scope | |
-| This prospect's current memory, including the last 8 thread entries | memory, prospect scope | |
+| Numbered `ev-` entries | evidence policy page | the page's entries |
+| The prospect's message, marked as data | the event | first 800 characters |
+
+Kept out: other prospects, prices, owner rules, history. The model returns line numbers only and writes no text.
+All other roles are code and read the values they need.
+
+| Shared fact | One source |
+|---|---|
+| Pilot price | owner-change value if received, else the owner brief page |
+| Claims | evidence page |
+| Opt-out | prospect memory, mirrored to the pipeline record |
+| Company size | pipeline record |
+| Approval conditions | written rules, owner brief, owner answers |
+
+No history goes to the model, so there is no compaction on this path. Pending approvals and placed orders are stored.
+
+## Simulation path, conversation agent
+| Goes in | Source | Size |
+|---|---|---|
+| Open commitments, first so a size cut cannot drop them | memory, work | |
+| This prospect's memory and last 8 thread entries | memory, prospect | |
 | The product's limits and claims | registry | |
-| The reply, marked as data | the event | first 2,000 characters |
+| The reply, marked as data | event | first 2,000 characters |
 
-The memory and registry part is cut at 12,000 characters; the largest in the simulated week was about 2,200. Kept out: other prospects, prices, owner rules.
-Written back: nothing by the model. Code writes status, thread and commitments.
-No call is made for opt-outs, injected instructions, discount requests or requests matching "cannot do" keywords.
-
-## One source per shared fact
-Prices and claims: `registry/products/`, with a price change from the owner stored in business memory on top.
-A prospect's history: prospect memory. Calls booked: work memory.
+Cut at 12,000 characters. The thread is trimmed to 8 entries, not summarised.
 
 ## Memory
-Scopes: prospect, work, business. Every entry has a source and time; a newer one marks the older as replaced.
-Memory is separate per run. A request to be forgotten removes the person's memory, commitments, message text in
-traces, stored events and their saved graph steps, keeps the opt-out, and tells the owner.
-
-## Compaction
-The thread is trimmed to 8 entries; there is no summarising. Commitments are stored apart, given to the model, repeated
-in later replies, and stop further outreach to that person.
+Scopes: prospect, work, business. Each entry has a source and a time; a newer one replaces the older. Separate per run.

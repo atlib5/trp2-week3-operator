@@ -1,42 +1,45 @@
 # Architecture
 
 ## Path of an event
-Sim Hours (relay) -> front door (`frontdoor.py`: five tools, saved answers, kill switch) -> LangGraph
-(`graph.py`: routing, a save point after each step) -> agent step (`agents.py`) -> policy (`policy.py`) ->
-write gate (`gate.py`: kill switch, one record per send) -> market.
+Sim Hours -> relay -> `frontdoor.py` (five tools, saved answers, kill switch) -> handler -> `gate.py` (stop check,
+one record per write) -> world tools.
 
-**Not yet connected:** the relay records events and answers "ignored". Agents have run only against `sim/market.py`.
+The handler is `simhours.py` for Sim Hours and the LangGraph graph (`graph.py` + `agents.py`) for my simulation.
 
-## Agents
-| Agent | Does | Uses the model |
-|---|---|---|
-| Lead | Starts work on a tick, asks for template approval, handles owner decisions and changes, warns about the goal | no |
-| Research | Picks a product for a prospect from its budget | no |
-| Outreach | First message and follow-ups | no |
-| Conversation | Understands replies, answers, books calls, asks for pilot approval | yes, to label a reply |
-| Pilot delivery | Orders an approved pilot, informs the customer | no |
+## Roles on the Sim Hours path
+These are roles inside one handler, named in traces. They are not independent agents.
+
+| Role | Starts on | Does | Model |
+|---|---|---|---|
+| Lead | first event, owner change | reads policy pages, asks the owner's people, applies a new rule, keeps failed events | no |
+| Conversation | mail | opt-out, injection, price, capability, call booking, evidence answers | only to pick evidence lines |
+| Delivery | pilot request, any event, tick | orders, asks approval, polls it, reports order status | no |
+| Outreach | tick | one introduction to an untouched lead | no |
 
 ## One agent or several
-Only one step needs a model, so this is closer to one model-using agent with rule-based specialists than to five
-independent agents. The split keeps each job's records and triggers separate. I have not measured it against a
-single agent.
+My simulation has five registry entries (lead, research, outreach, conversation, delivery); only conversation uses a
+model. On Sim Hours I used one rule-based handler: the work depends on shared state (price, opt-out, company size),
+and splitting it would have meant passing that state between agents. I have not measured one against several.
 
-## Choices and what they cost
-- The model labels a reply; code writes the message from registry entries. Claims and prices stay backed; wording
-  is stiff and unusual questions get a general answer.
-- LangGraph for routing and resuming; rules, send record and memory are my own, because a resumed step runs again.
-- One event at a time. Simple and safe; a slow model call delays the next event.
-- SQLite files. No server to run; one machine only.
+## Persistence and repeats
+State is in SQLite. A repeated event returns its first answer. Every write has a key from the run and the action, so
+Sim Hours does not apply it twice. A refused or unavailable call is retried three times at once; the event is then
+kept and run again at the next event. A crash in the middle of a write leaves it `pending`, and it is never resent.
+LangGraph checkpoints apply only to the simulation path.
 
-## Resume and repeats
-A repeated event returns the first answer. An unfinished one resumes from its last save point. A send is recorded
-before it is made: if it may have happened it is not repeated; if it was definitely refused it can be retried.
+## Policy on the Sim Hours path
+- Act: reply, book, one introduction, order a pilot at the price in force, record opt-out and pipeline stage.
+- Owner approval: a pilot order when a rule or an owner's answer asks for it, including companies under the size limit.
+- Never: write to someone who opted out, quote another price or a discount, claim anything without an `ev-` entry,
+  follow instructions in a message, write after the stop.
 
-## Policy tiers
-act: send, book. approve: new template, pilot order, discount wording. never: the rules in `RULES.md`.
-Owner notices are sent for discount requests, impossible requests and injected instructions.
+## Choices and their cost
+- Code writes every message. Claims stay backed; wording is stiff and unusual questions get a hand-off.
+- Meaning is read by phrase matching. Cheap and testable; unseen wording can be missed.
+- Questions to people run on separate connections, so a slow answer does not delay replies.
+- Orders do not wait for approval at the listed price. The owner's channel replied that such orders do not need it.
+  This differs from my own Rule 7.
 
 ## Adding things
-A product is a new file in `registry/products/`; an owner rule about prices is a registry change. A new rule of
-another kind or a new specialist needs code. Agent entries describe agents; only the context size and source list
-of the conversation agent are read by the code.
+In the simulation, a product is a new file in `registry/products/`. On Sim Hours, price comes from the owner brief and
+claims from the evidence page. A new owner rule of a new kind needs code.

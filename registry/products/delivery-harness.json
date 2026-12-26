@@ -25,7 +25,7 @@
       "id": "h-contract",
       "text": "It passed all 9 rules of the Sim Hours Factory contract check for taking orders and reporting status.",
       "evidence": [
-        "week2:evidence/contract-check-pass.png"
+        "week2:evidence/contract-check-pass.png.png"
       ]
     },
     {

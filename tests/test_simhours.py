@@ -289,3 +289,13 @@ def test_the_approval_request_names_the_rule_and_company_size(tmp_path):
     door.deliver(mail("e1", "p1_cto", "Our 8-person team is ready to order the pilot."))
     reason = named(calls, "teamchat_request_approval")[0]["reason"]
     assert "under 10 people" in reason and "Finch AI Labs has 8 people" in reason and "$5,000" in reason
+
+
+def test_a_small_company_is_handed_off_with_the_real_reason(tmp_path):
+    door, calls = setup(tmp_path)
+    door.handler.size = lambda lead: ("Finch AI Labs", 8)
+    door.deliver(mail("e0", "p1_cto", "Something about llamas and gardening?"))   # an earlier, unrelated hand-off
+    door.deliver(CHANGE)
+    door.deliver(mail("e1", "p1_cto", "Our 8-person team is ready to order the pilot."))
+    reasons = [a["reason"] for a in named(calls, "crm_upsert_lead") if a["stage"] == "handed_to_owner"]
+    assert "under the owner's 10-person limit" in reasons[-1] and len(set(reasons)) == 2

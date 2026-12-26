@@ -168,7 +168,10 @@ class SimHoursHandler:
         if not lead:
             return
         args = {"lead_id": lead, "stage": stage, "reason": reason}
-        out = self.write("conversation", f"stage:{lead}:{stage}", "crm_upsert_lead", args)
+        key = f"stage:{lead}:{stage}"
+        if stage == "handed_to_owner":
+            key += ":" + hashlib.sha256(reason.encode()).hexdigest()[:8]
+        out = self.write("conversation", key, "crm_upsert_lead", args)
         if out.get("error") == "invalid_stage_transition" and stage != "qualified":
             self.write("conversation", f"stage:{lead}:qualified", "crm_upsert_lead", {**args, "stage": "qualified"})
             out = self.write("conversation", f"stage:{lead}:{stage}:again", "crm_upsert_lead", args)
@@ -442,6 +445,11 @@ class SimHoursHandler:
         waiting = self.known("orders", {})
         waiting[aid] = order
         self.keep("orders", waiting)
+        if self.small(lead):                 # until the owner says yes, this lead is the owner's to decide
+            company, size = self.size(lead)
+            self.stage(lead, "handed_to_owner",
+                       f"{company} has {size} people, under the owner's {self.known('min_size')}-person limit: "
+                       f"a pilot order at ${price / 100:,.0f} needs the owner's written approval ({aid})")
         return f"The pilot price is {self.dollars()}. It needs the owner's written approval; I will confirm once I have it."
 
     def place(self, order: dict, approval_id: str = "") -> str:
@@ -490,7 +498,7 @@ class SimHoursHandler:
                 if "does not need my approval" in note and not self.small(lead) and not self.place(order):
                     self.send(who, f"ordered:{lead}", "Your pilot", "Your pilot is ordered.")
                 else:
-                    self.send(who, f"refused:{lead}", "Your pilot", "The owner did not approve a pilot at this time.")
+                    self.send(who, f"refused:{lead}", "Your pilot", "The owner has not approved a pilot order. I have handed your request to the owner.")
                     self.stage(lead, "handed_to_owner", f"the owner did not approve the pilot: {note[:200]}")
             waiting = self.known("orders", {})
             waiting.pop(aid, None)

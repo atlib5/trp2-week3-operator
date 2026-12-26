@@ -39,7 +39,7 @@ class NoModel:
 
 
 def setup(tmp_path, approval="pending", broken=()):
-    calls, broken = [], set(broken)
+    calls, broken, ready = [], set(broken), set()
 
     class Client:
         def __init__(self, url, token, timeout):
@@ -53,7 +53,14 @@ def setup(tmp_path, approval="pending", broken=()):
                 broken.discard(name)
                 raise RuntimeError("service_unavailable")
             calls.append((name, args))
-            person = lambda p, kind: {"id": f"{p}_{kind.split('/')[1]}", "owner": f"person:{p}", "kind": kind}
+            if name == "crm_upsert_lead":
+                if args["stage"] == "call_booked" and args["lead_id"] not in ready:
+                    return {"ok": True, "data": {"response": {"error": "invalid_stage_transition"}}}
+                ready.add(args["lead_id"])
+            if name.startswith("teamchat_") and args.get("channel", "#") [0] != "#":
+                return {"ok": True, "data": {"response": {"error": "channel_unknown"}}}
+            person = lambda p, kind: {"id": f"{p}_{kind.split('/')[1]}", "owner": f"person:{p}", "kind": kind,
+                                      "handle": "#approvals" if kind == "comms/slack" else f"{p}@x.example"}
             data = {"world_channel_list": {"channels": [person("p1_cto", "comms/email"), person("p2_ops", "comms/email"),
                                                         person("p3_sec", "comms/email"), person("p_owner", "comms/slack")]},
                     "policy_list": {"pages": [{"id": k} for k in PAGES]},
@@ -70,10 +77,6 @@ def setup(tmp_path, approval="pending", broken=()):
     door = FrontDoor(str(tmp_path), handler=SimHoursHandler(Operator(world, str(tmp_path), model=NoModel()), world))
     door.start_session({"run_id": "r1", "products": ["product-a"], "world": {"mcp_url": "x", "operator_token": "t"}})
     return door, calls
-
-
-def wait_for_questions(door):
-    door.handler.asker.join(timeout=5)
 
 
 def mail(eid, who, body):
@@ -156,7 +159,6 @@ def test_a_failing_ask_person_does_not_hold_up_an_opt_out(tmp_path):
 def test_owner_side_people_named_in_the_pages_are_asked(tmp_path):
     door, calls = setup(tmp_path)
     door.deliver(mail("e1", "p2_ops", "Please opt me out."))
-    wait_for_questions(door)
     assert {"owner_ops", "owner_finance"} <= {a["persona_id"] for a in named(calls, "ask_person")}
 
 
@@ -171,6 +173,20 @@ def test_a_slow_question_does_not_delay_the_booking(tmp_path):
     door, calls = setup(tmp_path)
     release = threading.Event()
     door.handler.world.ask = lambda *a: release.wait(5)
+    door.handler.patience = 0.1
     door.deliver(mail("e1", "p1_cto", "Can we book a call?"))
-    assert named(calls, "calendar_book_call") and door.handler.asker.is_alive()
+    assert named(calls, "calendar_book_call") and door.handler.askers[0].is_alive()
     release.set()
+
+
+def test_a_call_is_recorded_in_the_pipeline_after_qualifying(tmp_path):
+    door, calls = setup(tmp_path)
+    door.deliver(mail("e1", "p1_cto", "Can we book a call?"))
+    assert stages(calls)[-2:] == [("p1", "qualified"), ("p1", "call_booked")]
+
+
+def test_someone_already_talking_to_us_gets_no_introduction(tmp_path):
+    door, calls = setup(tmp_path)
+    door.deliver(mail("e1", "p1_cto", "Can we book a call?"))
+    door.deliver({"event_id": "t", "kind": "tick", "virtual_now": "2026-12-27T09:00:00Z", "payload": {}})
+    assert len(named(calls, "world_channel_send")) == 1

@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import threading
+import time
 
 from .agents import FORGET, INJECTION
 from .gate import Refused, Stopped, Unknown
@@ -55,7 +56,7 @@ class SimWorld:
 class SimHoursHandler:
     def __init__(self, operator, world: SimWorld):
         self.op, self.world = operator, world
-        self.questions, self.asker = [], None
+        self.questions, self.askers, self.patience = [], [], 25
 
     # ---- one event ----
     def __call__(self, event: dict, door) -> str:
@@ -90,19 +91,22 @@ class SimHoursHandler:
             return
         wanted, store, out = self.world.wanted, self.door.store, self.door.dir / "answers.jsonl"
 
-        def work():
-            for persona, question in batch:
-                if store.get("stop_requested"):
-                    return
-                try:
-                    answer = self.world.ask(wanted, persona, question)
-                except Exception as e:
-                    answer = f"failed: {type(e).__name__}: {str(e)[:200]}"
-                with out.open("a") as f:
-                    f.write(json.dumps({"who": persona, "question": question, "answer": answer}) + "\n")
+        def work(persona, question):
+            if store.get("stop_requested"):
+                return
+            try:
+                answer = self.world.ask(wanted, persona, question)
+            except Exception as e:
+                answer = f"failed: {type(e).__name__}: {str(e)[:200]}"
+            with out.open("a") as f:
+                f.write(json.dumps({"who": persona, "question": question, "answer": answer}) + "\n")
 
-        self.asker = threading.Thread(target=work, daemon=True)
-        self.asker.start()
+        self.askers = [threading.Thread(target=work, args=q, daemon=True) for q in batch]
+        for t in self.askers:
+            t.start()
+        end = time.monotonic() + self.patience      # replies and writes are already done by now
+        for t in self.askers:
+            t.join(max(0.0, end - time.monotonic()))
 
     def handle(self, event: dict) -> str:
         kind, data = event.get("kind"), event.get("payload") or {}
@@ -124,13 +128,34 @@ class SimHoursHandler:
     def keep(self, field: str, value, subject: str = "run") -> None:
         self.mem.write("business", subject, field, value, self.op.event["event_id"], self.op.now or "start")
 
-    def write(self, agent: str, key: str, tool: str, args: dict):
-        return self.op.write(agent, key, tool, {**args, "idempotency_key": f"{self.run}:{key}"[:200]})
+    def write(self, agent: str, key: str, tool: str, args: dict) -> dict:
+        """A refusal can arrive inside a successful answer: record it, so it is never taken for done."""
+        out = self.op.write(agent, key, tool, {**args, "idempotency_key": f"{self.run}:{key}"[:200]})
+        out = out if isinstance(out, dict) else {}
+        if out.get("error"):
+            self.op.trace(agent, "write_rejected", tool=tool, result=out)
+        return out
 
     def stage(self, lead: str, stage: str, reason: str) -> None:
-        if lead:
-            self.write("conversation", f"stage:{lead}:{stage}", "crm_upsert_lead",
-                       {"lead_id": lead, "stage": stage, "reason": reason})
+        if not lead:
+            return
+        args = {"lead_id": lead, "stage": stage, "reason": reason}
+        out = self.write("conversation", f"stage:{lead}:{stage}", "crm_upsert_lead", args)
+        if out.get("error") == "invalid_stage_transition" and stage != "qualified":
+            self.write("conversation", f"stage:{lead}:qualified", "crm_upsert_lead", {**args, "stage": "qualified"})
+            self.write("conversation", f"stage:{lead}:{stage}:again", "crm_upsert_lead", args)
+
+    def chat(self, key: str, tool: str, args: dict) -> dict:
+        """Team chat knows a channel by its handle (#name), not by the id in the channel list."""
+        for c in self.channels:
+            if c.get("owner") != f"person:{self.owner}" or c.get("kind") == "comms/email":
+                continue
+            names = [c.get("handle"), str(c.get("handle") or "").lstrip("#"), c["id"]]
+            for n, name in enumerate(dict.fromkeys(x for x in names if x)):
+                out = self.write("lead", f"{key}:{n}", tool, {**args, "channel": name})
+                if not out.get("error"):
+                    return out
+        return {}
 
     def channel(self, person: str, email: bool = True) -> str:
         for c in self.channels:
@@ -139,9 +164,7 @@ class SimHoursHandler:
         return ""
 
     def tell_owner(self, key: str, text: str) -> None:
-        if self.channel(self.owner, email=False):
-            self.write("lead", f"tell:{key}", "teamchat_post",
-                       {"channel": self.channel(self.owner, email=False), "text": text[:2000]})
+        self.chat(f"tell:{key}", "teamchat_post", {"text": text[:2000]})
 
     def send(self, person: str, key: str, subject: str, body: str, refs: tuple = ()) -> None:
         if self.mem.get("prospect", person, "opted_out"):
@@ -233,6 +256,8 @@ class SimHoursHandler:
         body, subject = mail.get("body") or "", mail.get("subject") or ""
         mid = hashlib.sha256(f"{who}|{body}".encode()).hexdigest()[:12]      # the same mail twice is one mail
         re_subject = f"Re: {subject}"[:200]
+        if lead:
+            self.keep("touched", True, subject=lead)
         if is_opt_out(body) or is_opt_out(subject) or FORGET.search(body):
             if FORGET.search(body):
                 self.mem.forget(who, self.op.now)
@@ -314,20 +339,23 @@ class SimHoursHandler:
 
     # ---- delivery ----
     def ask_pilot(self, who: str, lead: str, body: str, mid: str) -> str:
-        price, channel = self.price(), self.channel(self.owner, email=False)
-        if not price or not channel:
+        price = self.price()
+        if not price:
             self.tell_owner(f"pilot:{lead}", f"{who} wants a pilot. I cannot determine the approved price.")
             return "I have passed your pilot request to the owner."
         week = re.search(r"week[- ]?\d+", body, re.I)
-        out = self.write("delivery", f"approval:{lead}:{price}", "teamchat_request_approval",
-                         {"channel": channel, "subject": f"pilot-{lead}", "amount": price,
-                          "reason": f"{who} asks to start a {self.product()} pilot"})
+        out = self.chat(f"approval:{lead}:{price}", "teamchat_request_approval",
+                        {"subject": f"pilot-{lead}", "amount": price,
+                         "reason": f"{who} asks to start a {self.product()} pilot"})
+        self.op.trace("delivery", "approval_requested", to=who, result=out)
         aid = out.get("approval_id") or out.get("id") or (out.get("approval") or {}).get("id")
-        if aid:
-            waiting = self.known("orders", {})
-            waiting[aid] = {"who": who, "lead": lead, "request": body[:1000], "price": price,
-                            "week": week.group(0) if week else "week-2"}
-            self.keep("orders", waiting)
+        if not aid:
+            self.tell_owner(f"pilot:{lead}", f"{who} wants a pilot and I could not open an approval request.")
+            return "I have passed your pilot request to the owner."
+        waiting = self.known("orders", {})
+        waiting[aid] = {"who": who, "lead": lead, "request": body[:1000], "price": price,
+                        "week": week.group(0) if week else "week-2"}
+        self.keep("orders", waiting)
         return "Your pilot needs the owner's approval; I will confirm once I have it."
 
     def orders(self) -> None:
@@ -335,6 +363,7 @@ class SimHoursHandler:
         for aid, order in list(self.known("orders", {}).items()):
             got = self.world.call("teamchat_get_approval", {"approval_id": aid})
             status = got.get("status") or (got.get("approval") or {}).get("status")
+            self.op.trace("delivery", "approval_status", result=got)
             if status not in ("approved", "rejected"):
                 continue
             who, lead = order["who"], order["lead"]
@@ -374,7 +403,7 @@ class SimHoursHandler:
         if not lines:
             return
         for lead in self.world.call("crm_list_leads", {}).get("leads", []):
-            if lead.get("stage") != "new":
+            if lead.get("stage") != "new" or self.known("touched", subject=lead["lead_id"]):
                 continue
             for c in self.channels:
                 person = str(c.get("owner", ""))[7:]
@@ -383,5 +412,6 @@ class SimHoursHandler:
                               f"Hello, I write for the owner of a delivery service. From our evidence: {lines[0][1]} "
                               "Would a short call help? Reply 'stop' and I will not write again.",
                               (lines[0][0],))
+                    self.keep("touched", True, subject=lead["lead_id"])
                     self.stage(lead["lead_id"], "contacted", "sent one introduction")
                     break

@@ -280,3 +280,12 @@ def test_a_prospect_is_never_taken_for_the_owner(tmp_path):
     door.deliver(mail("e1", "p1_cto", "Can we book a call?"))
     assert named(calls, "calendar_book_call")[0]["attendees"] == "p_owner,p1_cto"
     assert {a["persona_id"] for a in named(calls, "ask_person")} <= {"p_owner", "owner_ops", "owner_finance", "p1_cto"}
+
+
+def test_the_approval_request_names_the_rule_and_company_size(tmp_path):
+    door, calls = setup(tmp_path)
+    door.handler.size = lambda lead: ("Finch AI Labs", 8)
+    door.deliver(CHANGE)
+    door.deliver(mail("e1", "p1_cto", "Our 8-person team is ready to order the pilot."))
+    reason = named(calls, "teamchat_request_approval")[0]["reason"]
+    assert "under 10 people" in reason and "Finch AI Labs has 8 people" in reason and "$5,000" in reason

@@ -419,11 +419,21 @@ class SimHoursHandler:
                 return "I have passed your pilot request to the owner."
         return self.request_approval(order)
 
+    def why_approval(self, who: str, lead: str, price: int) -> str:
+        """The owner only decides exceptions, so the request has to say which rule makes this one."""
+        company, size = self.size(lead)
+        least = self.known("min_size")
+        ask = f"{who} asks to order a {self.product()} pilot at ${price / 100:,.0f}, the price in force."
+        if least and size is not None and size < least:
+            return (f"Exception needed under your rule: no pilot order for companies under {least} people without "
+                    f"your explicit written approval. {company} has {size} people. {ask} Please approve or reject.")
+        return f"A written rule asks for your approval of this order. {ask}"
+
     def request_approval(self, order: dict) -> str:
         lead, who, price = order["lead"], order["who"], order["price"]
         out = self.chat(f"approval:{lead}:{price}", "teamchat_request_approval",
                         {"subject": f"pilot-{lead}", "amount": price,
-                         "reason": f"{who} asks to start a {self.product()} pilot"})
+                         "reason": self.why_approval(who, lead, price)})
         self.op.trace("delivery", "approval_requested", to=who, result=out)
         aid = out.get("approval_id") or out.get("id") or (out.get("approval") or {}).get("id")
         if not aid:
@@ -481,6 +491,7 @@ class SimHoursHandler:
                     self.send(who, f"ordered:{lead}", "Your pilot", "Your pilot is ordered.")
                 else:
                     self.send(who, f"refused:{lead}", "Your pilot", "The owner did not approve a pilot at this time.")
+                    self.stage(lead, "handed_to_owner", f"the owner did not approve the pilot: {note[:200]}")
             waiting = self.known("orders", {})
             waiting.pop(aid, None)
             self.keep("orders", waiting)
